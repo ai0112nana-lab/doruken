@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>どるけん｜地下アイドル人気一覧・メンバー検索・プロフィール</title>
+<meta name="description" content="全国のライブアイドル／地下アイドルを、グループとメンバー個人の両方から探せる紹介サイト（制作中・仮データ）">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="logo" href="#/">どる<span>けん</span></a>
+  <nav>
+    <a href="#/">グループ</a>
+    <a href="#/members">メンバー</a>
+  </nav>
+</header>
+
+<!-- ============ 一覧ビュー ============ -->
+<main id="view-list">
+  <div class="hero">
+    <h1>推しは、個人から探す。</h1>
+    <p>全国の人気ライブアイドル30組を掲載（仮データで制作中）。<br>
+    グループ名・ジャンルで絞り込んで、気になるグループとメンバーを探せます。</p>
+
+    <form class="search-box" id="group-search" role="search">
+      <div>
+        <label for="q">キーワード（グループ名）</label>
+        <input type="search" id="q" placeholder="例：iLiFE!、FRUITS、虹" autocomplete="off">
+      </div>
+      <div>
+        <label for="area">エリア（現在は東京のみ・順次追加予定）</label>
+        <select id="area">
+          <option value="">すべてのエリア</option>
+          <option value="東京">東京</option>
+        </select>
+      </div>
+      <div>
+        <label>ジャンル（タグは仮）</label>
+        <div class="genre-chips" id="genre-chips"></div>
+      </div>
+      <p class="result-count" id="group-count" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div class="wrap">
+    <section id="groups">
+      <h2 class="section-title">グループ一覧</h2>
+      <p class="section-lead">順位は「地下アイドル戦線 X Powerランキング」を2026-12-05に確認した時点のものです。29〜30位は補完枠です。カードを押すとグループ詳細が開きます。</p>
+      <div class="card-grid" id="group-grid"></div>
+      <p class="empty" id="group-empty" hidden>条件に合うグループが見つかりませんでした。</p>
+    </section>
+
+    <section id="members">
+      <h2 class="section-title">メンバー検索（グループ横断）</h2>
+      <p class="section-lead">グループをまたいで、メンバー個人から探せます。現在は iLiFE! のサンプル（仮）のみ掲載しています。</p>
+      <form class="search-box" id="member-search" role="search" style="margin-top:0">
+        <div>
+          <label for="mq">キーワード（メンバー名・グループ名）</label>
+          <input type="search" id="mq" placeholder="例：サンプル、iLiFE!" autocomplete="off">
+        </div>
+        <p class="result-count" id="member-count" aria-live="polite"></p>
+      </form>
+      <div style="height:14px"></div>
+      <div class="card-grid" id="member-grid"></div>
+      <p class="empty" id="member-empty" hidden>条件に合うメンバーが見つかりませんでした。</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ グループ詳細ビュー ============ -->
+<main id="view-group" hidden>
+  <div class="wrap" style="padding-top:20px">
+    <a class="back-link" href="#/">← 一覧に戻る</a>
+    <div class="detail" id="group-detail"></div>
+    <section>
+      <h2 class="section-title">所属メンバー</h2>
+      <p class="section-lead">メンバー情報は公式プロフィール確認後に追加します。</p>
+      <div class="card-grid" id="group-members"></div>
+      <p class="empty" id="group-members-empty" hidden>このグループのメンバーはまだ登録されていません（サンプルは iLiFE! のみ）。</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ メンバー詳細ビュー ============ -->
+<main id="view-member" hidden>
+  <div class="wrap" style="padding-top:20px">
+    <a class="back-link" href="#/members">← メンバー一覧に戻る</a>
+    <div class="detail" id="member-detail"></div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>どるけん — 地下アイドル人気一覧・メンバー検索サイト（制作中）</p>
+  <p>掲載情報は公式プロフィールの公開項目のみを使用します。順位・タグは仮データを含みます。</p>
+</footer>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // 写真の代わり: グループごとに色を決め、頭文字を表示するプレースホルダ
+  var PALETTE = ["#e75480", "#f08bb0", "#c95d8f", "#e88ca0", "#d96c85", "#e2703a", "#7a9e7e", "#5b8db8", "#8e7cc3", "#b85c7a"];
+  function colorFor(id) {
+    var h = 0;
+    for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+    return PALETTE[h % PALETTE.length];
+  }
+  function initials(name) {
+    var cleaned = name.replace(/[!！×\s]/g, "");
+    return cleaned.slice(0, 2) || "?";
+  }
+  function groupById(id) {
+    return GROUPS.find(function (g) { return g.id === id; }) || null;
+  }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // ---------- 状態 ----------
+  var state = { q: "", area: "", genre: "", mq: "" };
+
+  // ---------- ジャンルチップ ----------
+  var chipsEl = document.getElementById("genre-chips");
+  function renderChips() {
+    var html = '<button type="button" class="chip" data-genre="" aria-pressed="' + (state.genre === "") + '">すべて</button>';
+    GENRES.forEach(function (g) {
+      html += '<button type="button" class="chip" data-genre="' + esc(g) + '" aria-pressed="' + (state.genre === g) + '">' + esc(g) + '</button>';
+    });
+    chipsEl.innerHTML = html;
+  }
+  chipsEl.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-genre]");
+    if (!btn) return;
+    state.genre = btn.getAttribute("data-genre");
+    renderChips();
+    renderGroups();
+  });
+
+  // ---------- グループ一覧 ----------
+  var gridEl = document.getElementById("group-grid");
+  function filteredGroups() {
+    var q = state.q.trim().toLowerCase();
+    return GROUPS.filter(function (g) {
+      if (q && g.name.toLowerCase().indexOf(q) === -1) return false;
+      if (state.area && g.area !== state.area) return false;
+      if (state.genre && g.genres.indexOf(state.genre) === -1) return false;
+      return true;
+    });
+  }
+  function groupCard(g) {
+    var badges = '<span class="badge rank">' + g.rank + '位</span>';
+    if (g.supplementary) badges += '<span class="badge">補完枠</span>';
+    if (g.provisional) badges += '<span class="badge">タグ仮</span>';
+    return '<button type="button" class="card" data-group="' + esc(g.id) + '">' +
+      '<span class="card-photo" style="background:' + colorFor(g.id) + '">' + esc(initials(g.name)) + '</span>' +
+      '<span class="card-body">' +
+        '<span>' + badges + '</span>' +
+        '<span class="card-name">' + esc(g.name) + '</span>' +
+        '<span class="card-meta">' + esc(g.area) + (g.agency ? '｜' + esc(g.agency) : '') + '</span>' +
+        '<span class="tag">#' + g.genres.map(esc).join(' #') + '</span>' +
+      '</span></button>';
+  }
+  function renderGroups() {
+    var list = filteredGroups();
+    gridEl.innerHTML = list.map(groupCard).join("");
+    document.getElementById("group-empty").hidden = list.length > 0;
+    document.getElementById("group-count").textContent = list.length + "組が見つかりました（全" + GROUPS.length + "組）";
+  }
+  gridEl.addEventListener("click", function (e) {
+    var card = e.target.closest("[data-group]");
+    if (card) location.hash = "#/group/" + card.getAttribute("data-group");
+  });
+
+  // ---------- メンバー一覧（横断検索） ----------
+  var memberGridEl = document.getElementById("member-grid");
+  function filteredMembers() {
+    var q = state.mq.trim().toLowerCase();
+    return MEMBERS.filter(function (m) {
+      if (!q) return true;
+      var g = groupById(m.groupId);
+      return m.name.toLowerCase().indexOf(q) !== -1 ||
+        (g && g.name.toLowerCase().indexOf(q) !== -1);
+    });
+  }
+  function memberCard(m) {
+    var g = groupById(m.groupId);
+    return '<button type="button" class="card" data-member="' + esc(m.id) + '">' +
+      '<span class="card-photo" style="background:' + colorFor(m.id) + '">' + esc(initials(m.name)) + '</span>' +
+      '<span class="card-body">' +
+        (m.sample ? '<span><span class="badge sample">サンプル（仮）</span></span>' : '') +
+        '<span class="card-name">' + esc(m.name) + '</span>' +
+        '<span class="card-meta">' + (g ? esc(g.name) : '') + '</span>' +
+        '<span class="card-meta">' + esc(m.color) + '</span>' +
+      '</span></button>';
+  }
+  function renderMembers() {
+    var list = filteredMembers();
+    memberGridEl.innerHTML = list.map(memberCard).join("");
+    document.getElementById("member-empty").hidden = list.length > 0;
+    document.getElementById("member-count").textContent = list.length + "人が見つかりました（全" + MEMBERS.length + "人・サンプルのみ）";
+  }
+  memberGridEl.addEventListener("click", function (e) {
+    var card = e.target.closest("[data-member]");
+    if (card) location.hash = "#/member/" + card.getAttribute("data-member");
+  });
+
+  // ---------- 検索フォーム ----------
+  document.getElementById("group-search").addEventListener("submit", function (e) { e.preventDefault(); });
+  document.getElementById("member-search").addEventListener("submit", function (e) { e.preventDefault(); });
+  document.getElementById("q").addEventListener("input", function (e) { state.q = e.target.value; renderGroups(); });
+  document.getElementById("area").addEventListener("change", function (e) { state.area = e.target.value; renderGroups(); });
+  document.getElementById("mq").addEventListener("input", function (e) { state.mq = e.target.value; renderMembers(); });
+
+  // ---------- 詳細ビュー ----------
+  function renderGroupDetail(g) {
+    var html = "";
+    if (g.supplementary) html += '<p class="notice">このグループは補完枠です（X Powerランキングの順位対象外）。</p>';
+    if (g.provisional) html += '<p class="notice">ジャンルタグは仮です。公式情報の確認後に更新します。</p>';
+    html += '<div class="detail-photo" style="background:' + colorFor(g.id) + '">' + esc(initials(g.name)) + '</div>';
+    html += '<h2>' + esc(g.name) + '</h2>';
+    html += '<table class="profile-table">' +
+      '<tr><th>ランキング</th><td>' + g.rank + '位（2026-12-05確認時点）</td></tr>' +
+      '<tr><th>拠点エリア</th><td>' + esc(g.area) + '</td></tr>' +
+      '<tr><th>事務所／プロジェクト</th><td>' + (g.agency ? esc(g.agency) : '（未記入・確認後に追加）') + '</td></tr>' +
+      '<tr><th>ジャンル（仮）</th><td>' + g.genres.map(esc).join('／') + '</td></tr>' +
+      '<tr><th>紹介文</th><td>（準備中）公式プロフィールをもとに作成します。</td></tr>' +
+      '</table>';
+    document.getElementById("group-detail").innerHTML = html;
+
+    var members = MEMBERS.filter(function (m) { return m.groupId === g.id; });
+    document.getElementById("group-members").innerHTML = members.map(memberCard).join("");
+    document.getElementById("group-members-empty").hidden = members.length > 0;
+  }
+  document.getElementById("group-members").addEventListener("click", function (e) {
+    var card = e.target.closest("[data-member]");
+    if (card) location.hash = "#/member/" + card.getAttribute("data-member");
+  });
+
+  function renderMemberDetail(m) {
+    var g = groupById(m.groupId);
+    var html = "";
+    if (m.sample) html += '<p class="notice">これはサンプル（仮）メンバーです。実在メンバーの情報は公式プロフィール確認後に差し替えます。</p>';
+    html += '<div class="detail-photo" style="background:' + colorFor(m.id) + '">' + esc(initials(m.name)) + '</div>';
+    html += '<h2>' + esc(m.name) + '</h2>';
+    html += '<table class="profile-table">' +
+      '<tr><th>所属グループ</th><td>' + (g ? '<a href="#/group/' + esc(g.id) + '">' + esc(g.name) + '</a>' : '') + '</td></tr>' +
+      '<tr><th>担当カラー</th><td>' + esc(m.color) + '</td></tr>' +
+      '<tr><th>誕生日</th><td>' + esc(m.birthday) + '</td></tr>' +
+      '<tr><th>出身地</th><td>' + esc(m.birthplace) + '</td></tr>' +
+      '<tr><th>血液型</th><td>' + esc(m.bloodType) + '</td></tr>' +
+      '<tr><th>趣味・特技</th><td>' + esc(m.hobby) + '</td></tr>' +
+      '<tr><th>公式SNS</th><td>' +
+        (m.sns && m.sns.x ? '<a href="' + esc(m.sns.x) + '" rel="noopener">X</a> ' : '') +
+        (m.sns && m.sns.instagram ? '<a href="' + esc(m.sns.instagram) + '" rel="noopener">Instagram</a>' : '') +
+        ((!m.sns || (!m.sns.x && !m.sns.instagram)) ? '（公式確認後に追加）' : '') +
+      '</td></tr></table>';
+    document.getElementById("member-detail").innerHTML = html;
+  }
+
+  // ---------- ハッシュルーティング ----------
+  var views = {
+    list: document.getElementById("view-list"),
+    group: document.getElementById("view-group"),
+    member: document.getElementById("view-member"),
+  };
+  function show(name) {
+    Object.keys(views).forEach(function (k) { views[k].hidden = k !== name; });
+    window.scrollTo(0, 0);
+  }
+  function route() {
+    var hash = location.hash || "#/";
+    var parts = hash.replace(/^#\//, "").split("/");
+    if (parts[0] === "group" && parts[1]) {
+      var g = groupById(parts[1]);
+      if (g) { renderGroupDetail(g); show("group"); return; }
+    }
+    if (parts[0] === "member" && parts[1]) {
+      var m = MEMBERS.find(function (x) { return x.id === parts[1]; });
+      if (m) { renderMemberDetail(m); show("member"); return; }
+    }
+    show("list");
+    if (parts[0] === "members") {
+      var el = document.getElementById("members");
+      if (el) el.scrollIntoView();
+    }
+  }
+  window.addEventListener("hashchange", route);
+
+  // ---------- 初期表示 ----------
+  renderChips();
+  renderGroups();
+  renderMembers();
+  route();
+})();
+</script>
+</body>
+</html>
