@@ -185,6 +185,10 @@
 <div class="box-head" id="member-detail-head">メンバー詳細</div>
 <div class="box-body" id="member-detail"></div>
 </section>
+<section class="box">
+<div class="box-head">コメント・評価 <small>｜ 星は0.5刻みで付けられます</small></div>
+<div class="box-body" id="member-comments"></div>
+</section>
 </div>
 </main>
 
@@ -246,6 +250,68 @@ return "xl";
 function badgeHtml(b) {
 var cls = b === "人気"? "popular": b === "新メンバー"? "new": b === "本日ライブ"? "live": "";
 return '<span class="badge ' + cls + '">' + esc(b) + '</span>';
+}
+
+// ---------- コメント・評価（localStorage・この端末のみ） ----------
+var COMMENT_KEY_PREFIX = "doruken_comments_";
+var COMMENT_TEXT_MAX = 300;
+var COMMENT_NAME_MAX = 30;
+var DEFAULT_NAME = "名無しさん";
+
+// 評価は0.5刻み・0.5〜5.0のみ許可。それ以外は null（不正値として捨てる）
+function sanitizeRating(v) {
+var n = Number(v);
+if (!isFinite(n)) return null;
+n = Math.round(n * 2) / 2;
+if (n < 0.5 || n > 5) return null;
+return n;
+}
+function loadComments(memberId) {
+try {
+var raw = localStorage.getItem(COMMENT_KEY_PREFIX + memberId);
+if (!raw) return [];
+var arr = JSON.parse(raw);
+if (!Array.isArray(arr)) return [];
+var out = [];
+arr.forEach(function (c) {
+if (!c || typeof c !== "object") return;
+var rating = sanitizeRating(c.rating);
+if (rating === null) return;
+out.push({
+id: String(c.id || ""),
+name: String(c.name || DEFAULT_NAME).slice(0, COMMENT_NAME_MAX),
+rating: rating,
+text: String(c.text || "").slice(0, COMMENT_TEXT_MAX),
+ts: Number(c.ts) || 0,
+});
+});
+out.sort(function (a, b) { return b.ts - a.ts;});
+return out;
+} catch (e) { return [];}
+}
+function saveComments(memberId, list) {
+try { localStorage.setItem(COMMENT_KEY_PREFIX + memberId, JSON.stringify(list));}
+catch (e) { /* 保存できない環境では何もしない */}
+}
+function ratingSummary(memberId) {
+var list = loadComments(memberId);
+if (!list.length) return null;
+var sum = 0;
+list.forEach(function (c) { sum += c.rating;});
+return { count: list.length, avg: sum / list.length };
+}
+// 星の表示（幅クリップ方式なので0.5刻み・平均の小数もそのまま描ける）
+function starsHtml(value, cls) {
+var pct = Math.max(0, Math.min(100, value / 5 * 100));
+return '<span class="stars ' + (cls || "") + '" aria-label="評価 ' + value + '">' +
+'<span class="stars-bg">★★★★★</span>' +
+'<span class="stars-fg" style="width:' + pct + '%">★★★★★</span></span>';
+}
+function fmtDateTime(ts) {
+var d = new Date(ts);
+function pad(n) { return (n < 10? "0": "") + n;}
+return d.getFullYear() + "/" + pad(d.getMonth() + 1) + "/" + pad(d.getDate()) +
+" " + pad(d.getHours()) + ":" + pad(d.getMinutes());
 }
 
 // ---------- 状態 ----------
@@ -315,6 +381,9 @@ if (m.color) meta.push("担当：" + esc(m.color));
 if (m.birthday) meta.push("誕生日：" + esc(m.birthday));
 if (m.birthplace) meta.push("出身：" + esc(m.birthplace));
 if (m.heightCm!= null) meta.push(esc(m.heightCm) + "cm");
+var summary = ratingSummary(m.id);
+var ratingHtml = summary? '<span class="mcard-rating">' + starsHtml(summary.avg, "small") +
+'<span>' + summary.avg.toFixed(1) + '（' + summary.count + '件）</span></span>': '';
 return '<button type="button" class="mcard" data-member="' + esc(m.id) + '">' +
 '<span class="mcard-photo" style="background:' + colorFor(m.id) + '">' + esc(initials(m.name)) +
 (badges? '<span class="mcard-badges">' + badges + '</span>': '') + '</span>' +
@@ -323,6 +392,7 @@ return '<button type="button" class="mcard" data-member="' + esc(m.id) + '">' +
 '<span class="mcard-group">' + (g? esc(g.name): "") + '</span>' +
 (meta.length? '<span class="mcard-meta">' + meta.join("｜") + '</span>': '<span class="mcard-meta">プロフィール詳細は公式確認後に追加</span>') +
 '<span class="mcard-types">#' + m.types.map(esc).join(" #") + '（仮）</span>' +
+ratingHtml +
 '</span></button>';
 }
 function renderMembers() {
@@ -461,6 +531,141 @@ html += '<table class="info-table">' +
 '<tr><th>次回ライブ</th><td>（サンプル）公式発表を確認して掲載します</td></tr>' +
 '</table>';
 document.getElementById("member-detail").innerHTML = html;
+renderCommentsSection(m);
+}
+
+// ---------- コメント・評価セクション ----------
+var commentMemberId = null;   // いま開いているメンバーのID
+var selectedRating = 0;       // 入力中の評価（0 = 未選択）
+var hoverRating = 0;          // ホバー中の一時表示（0 = ホバーなし）
+
+function paintStarInput() {
+var wrap = document.getElementById("c-stars");
+if (!wrap) return;
+var v = hoverRating || selectedRating;
+wrap.querySelectorAll("[data-star]").forEach(function (btn) {
+var i = Number(btn.getAttribute("data-star"));
+var fill = Math.max(0, Math.min(100, (v - (i - 1)) * 100));
+btn.innerHTML = '<span class="stars"><span class="stars-bg">★</span>' +
+'<span class="stars-fg" style="width:' + fill + '%">★</span></span>';
+});
+var label = document.getElementById("c-star-value");
+if (label) label.textContent = v? v.toFixed(1): "未選択";
+}
+function starValueFromEvent(e, btn) {
+var rect = btn.getBoundingClientRect();
+var idx = Number(btn.getAttribute("data-star"));
+var leftHalf = (e.clientX - rect.left) < rect.width / 2;
+return leftHalf? idx - 0.5: idx;
+}
+function commentItemHtml(c) {
+return '<div class="comment">' +
+'<div class="comment-head"><span class="comment-name">' + esc(c.name) + '</span>' +
+starsHtml(c.rating, "small") + '<span class="comment-rating-num">' + c.rating.toFixed(1) + '</span>' +
+'<span class="comment-date">' + esc(fmtDateTime(c.ts)) + '</span>' +
+'<button type="button" class="comment-del" data-del="' + esc(c.id) + '">削除</button></div>' +
+(c.text? '<p class="comment-text">' + esc(c.text) + '</p>': '<p class="comment-text muted">（コメントなし・評価のみ）</p>') +
+'</div>';
+}
+function renderCommentList() {
+var listEl = document.getElementById("c-list");
+var sumEl = document.getElementById("c-summary");
+if (!listEl || commentMemberId === null) return;
+var list = loadComments(commentMemberId);
+if (sumEl) {
+if (list.length) {
+var sum = 0;
+list.forEach(function (c) { sum += c.rating;});
+var avg = sum / list.length;
+sumEl.innerHTML = starsHtml(avg) + '<span class="summary-num">' + avg.toFixed(1) + '</span>' +
+'<span class="summary-count">評価 ' + list.length + '件</span>';
+} else {
+sumEl.innerHTML = '<span class="summary-count">まだ評価がありません。最初の評価を付けられます。</span>';
+}
+}
+listEl.innerHTML = list.length? list.map(commentItemHtml).join(""):
+'<p class="empty">まだコメントがありません。</p>';
+}
+function renderCommentsSection(m) {
+commentMemberId = m.id;
+selectedRating = 0;
+hoverRating = 0;
+var html =
+'<div class="c-summary" id="c-summary"></div>' +
+'<form class="comment-form" id="c-form">' +
+'<div class="c-field"><label>星で評価（必須・0.5刻み）</label>' +
+'<div class="star-input" id="c-stars" role="radiogroup" aria-label="星評価">' +
+[1, 2, 3, 4, 5].map(function (i) {
+return '<button type="button" class="star-btn" data-star="' + i + '" aria-label="' + i + 'つ星"></button>';
+}).join("") +
+'<span class="star-value" id="c-star-value">未選択</span></div></div>' +
+'<div class="c-field"><label for="c-name">ニックネーム（任意）</label>' +
+'<input type="text" id="c-name" maxlength="' + COMMENT_NAME_MAX + '" placeholder="空欄なら「' + DEFAULT_NAME + '」になります" autocomplete="off"></div>' +
+'<div class="c-field"><label for="c-text">コメント（任意・' + COMMENT_TEXT_MAX + '文字まで）</label>' +
+'<textarea id="c-text" rows="3" maxlength="' + COMMENT_TEXT_MAX + '" placeholder="応援メッセージやライブの感想など"></textarea></div>' +
+'<p class="c-error" id="c-error" hidden></p>' +
+'<button type="submit" class="c-submit">評価・コメントを投稿する</button>' +
+'<p class="c-note">※コメントは今はこの端末の中だけに保存されます（他の人には見えません）。みんなで共有できる仕組みは後から追加予定です。</p>' +
+'</form>' +
+'<div class="comment-list" id="c-list"></div>';
+document.getElementById("member-comments").innerHTML = html;
+paintStarInput();
+renderCommentList();
+
+var starsEl = document.getElementById("c-stars");
+starsEl.addEventListener("mousemove", function (e) {
+var btn = e.target.closest("[data-star]");
+if (!btn) return;
+hoverRating = starValueFromEvent(e, btn);
+paintStarInput();
+});
+starsEl.addEventListener("mouseleave", function () { hoverRating = 0; paintStarInput();});
+starsEl.addEventListener("click", function (e) {
+var btn = e.target.closest("[data-star]");
+if (!btn) return;
+selectedRating = starValueFromEvent(e, btn);
+paintStarInput();
+});
+
+var listEl = document.getElementById("c-list");
+listEl.addEventListener("click", function (e) {
+var del = e.target.closest("[data-del]");
+if (!del || commentMemberId === null) return;
+var id = del.getAttribute("data-del");
+var list = loadComments(commentMemberId).filter(function (c) { return c.id!== id;});
+saveComments(commentMemberId, list);
+renderCommentList();
+});
+
+document.getElementById("c-form").addEventListener("submit", function (e) {
+e.preventDefault();
+var errEl = document.getElementById("c-error");
+var rating = sanitizeRating(selectedRating);
+if (rating === null) {
+errEl.textContent = "星（評価）を選んでください。星の左半分で0.5、右半分で1.0になります。";
+errEl.hidden = false;
+return;
+}
+errEl.hidden = true;
+var name = document.getElementById("c-name").value.trim().slice(0, COMMENT_NAME_MAX) || DEFAULT_NAME;
+var text = document.getElementById("c-text").value.trim().slice(0, COMMENT_TEXT_MAX);
+var entry = {
+id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8),
+name: name,
+rating: rating,
+text: text,
+ts: Date.now(),
+};
+var list = loadComments(commentMemberId);
+list.unshift(entry);
+saveComments(commentMemberId, list);
+document.getElementById("c-name").value = "";
+document.getElementById("c-text").value = "";
+selectedRating = 0;
+hoverRating = 0;
+paintStarInput();
+renderCommentList();
+});
 }
 
 // ---------- ハッシュルーティング ----------
@@ -484,6 +689,7 @@ if (parts[0] === "member" && parts[1]) {
 var m = memberById(parts[1]);
 if (m) { renderMemberDetail(m); show("member"); return;}
 }
+renderMembers(); // コメントの平均評価をカードへ反映するため再描画
 show("list");
 if (parts[0] === "members") {
 var el = document.getElementById("members");

@@ -203,6 +203,58 @@ button { font: inherit; cursor: pointer; }
 .empty { color: var(--muted); font-size: .88rem; padding: 14px 0; }
 [hidden] { display: none !important; }
 
+/* ---------- 星評価（表示用：幅クリップで0.5刻み対応） ---------- */
+.stars {
+  position: relative; display: inline-block;
+  font-size: 1.15rem; line-height: 1; letter-spacing: .08em;
+  white-space: nowrap; vertical-align: middle;
+}
+.stars .stars-bg { color: #e3d3d8; }
+.stars .stars-fg {
+  position: absolute; left: 0; top: 0; overflow: hidden;
+  color: #f5a623; white-space: nowrap;
+}
+.stars.small { font-size: .85rem; }
+
+/* ---------- コメント・評価 ---------- */
+.c-summary { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.c-summary .summary-num { font-weight: 900; font-size: 1.25rem; color: var(--red-dark); }
+.c-summary .summary-count { font-size: .8rem; color: var(--muted); }
+
+.comment-form { display: grid; gap: 10px; background: var(--pink-soft); border: 1px dashed var(--line-dark); border-radius: 6px; padding: 10px; margin-bottom: 14px; }
+.comment-form label { font-size: .76rem; font-weight: 700; color: var(--red-dark); display: block; margin-bottom: 3px; }
+.comment-form input[type="text"],
+.comment-form textarea {
+  width: 100%; padding: 9px;
+  border: 1px solid var(--line-dark); border-radius: 6px;
+  background: #fff; font-size: .92rem; color: var(--ink); font-family: inherit;
+}
+.star-input { display: flex; align-items: center; gap: 2px; }
+.star-btn { background: none; border: none; padding: 2px 1px; line-height: 1; }
+.star-btn .stars { font-size: 1.7rem; }
+.star-value { margin-left: 8px; font-weight: 800; color: var(--red-dark); font-size: .95rem; }
+.c-error { color: #b00020; font-size: .82rem; font-weight: 700; }
+.c-submit {
+  background: var(--red); color: #fff; border: 1px solid var(--red-dark);
+  border-radius: 6px; padding: 10px; font-weight: 800; font-size: .95rem;
+}
+.c-note { font-size: .72rem; color: var(--muted); }
+
+.comment-list { display: grid; gap: 8px; }
+.comment { border: 1px solid var(--line); border-left: 4px solid var(--pink); border-radius: 6px; padding: 9px 11px; background: #fff; }
+.comment-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.comment-name { font-weight: 800; font-size: .88rem; }
+.comment-rating-num { font-weight: 800; font-size: .82rem; color: var(--red-dark); }
+.comment-date { font-size: .72rem; color: var(--muted); margin-left: auto; }
+.comment-del {
+  background: #fff; border: 1px solid var(--line-dark); border-radius: 5px;
+  font-size: .7rem; color: var(--muted); padding: 2px 8px;
+}
+.comment-text { font-size: .86rem; margin-top: 4px; white-space: pre-wrap; word-break: break-word; }
+.comment-text.muted { color: var(--muted); font-size: .8rem; }
+
+.mcard-rating { display: flex; align-items: center; gap: 5px; font-size: .74rem; font-weight: 700; color: var(--red-dark); margin-top: 2px; }
+
 /* ---------- フッター ---------- */
 .site-footer {
   background: #2b0a16; color: #e8b7c6;
