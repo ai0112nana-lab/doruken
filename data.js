@@ -7,6 +7,10 @@
 //   を2026-12-05に確認した時点のもの。
 // - 元ランキング17位「まりえ(45)」はソロのため除外。
 // - 29〜30位は補完枠（Appare! / Jams Collection）。supplementary: true で明示。
+// - 2026-12-08に大阪エリア追加枠30組を追加（全60組）。大阪枠はランキング
+//   対象外のため rank を持たない（#/ranking には出さない）。拠点（大阪）は
+//   地下アイドル戦線DB・公式発表・公式プロフィール等で確認できたものだけ。
+//   大阪枠のメンバーは未投入（詳細ページでは「メンバー情報は準備中」と表示）。
 // - ジャンルタグは大まかな仮タグです（provisional: true）。公式確認後に直すこと。
 // - メンバーは実在メンバーの「名前」を公開情報（公式発表・Wikipedia等）で
 //   確認できた範囲で掲載。担当カラー／誕生日（月日のみ）／出身地／身長は
@@ -70,6 +74,39 @@ const GROUPS = [
   // --- 補完枠（ランキング外・人気ライブアイドルとして追加） ---
   { id: "appare",       rank: 29, name: "Appare!",                        agency: "",                             area: "東京", genres: ["王道", "ポップ"], provisional: true, supplementary: true, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
   { id: "jamscollection", rank: 30, name: "Jams Collection",              agency: "",                             area: "東京", genres: ["王道", "かわいい"], provisional: true, supplementary: true, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  // --- 大阪エリア追加枠（2026-12-08追加。X Powerランキング対象外のため rank なし） ---
+  // 大阪拠点・大阪のライブハウスを主戦場とする現役グループのみ。
+  // 拠点は地下アイドル戦線DB・公式発表・公式プロフィール等で確認できたものだけ掲載。
+  { id: "nanakorobi",      name: "ナナコロビヤオキ",       agency: "HEROINES",               area: "大阪", genres: ["王道", "かわいい"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "heroines-rs-osaka", name: "ヒロインズ研究生大阪", agency: "HEROINES",               area: "大阪", genres: ["王道"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "naniwa-noise",    name: "NANIWA NOISE",           agency: "HEROINES",               area: "大阪", genres: ["王道", "個性派"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "colorfulscream",  name: "カラフルスクリーム",     agency: "Nord Tune Records",      area: "大阪", genres: ["ポップ", "かわいい"], provisional: true, supplementary: false, officialSite: "https://ntrecords.com/colorfulscream", sns: { x: "https://x.com/colorful_scream", instagram: "https://www.instagram.com/colorfulscream", youtube: "https://www.youtube.com/channel/UCBzZX8-psAoq1S_Xen91aLQ", tiktok: "https://www.tiktok.com/@colorfulscream" } },
+  { id: "shinsekaihero",   name: "シンセカイヒーロー",     agency: "クリーブラッツ",         area: "大阪", genres: ["ポップ", "個性派"], provisional: true, supplementary: false, officialSite: "https://escalier.jp/osaka/", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "whats-circle",    name: "ワッツ◎さーくる",       agency: "SCOT",                   area: "大阪", genres: ["王道", "かわいい"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "pannana",         name: "#PANnana",               agency: "SCOT",                   area: "大阪", genres: ["かわいい", "個性派"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "happinesscracker", name: "ハピネスクラッカー！",  agency: "",                       area: "大阪", genres: ["かわいい", "ポップ"], provisional: true, supplementary: false, officialSite: "", sns: { x: "https://x.com/hpcr_idol", instagram: "", youtube: "", tiktok: "" } },
+  { id: "luvhz",           name: "LuvHz",                  agency: "NeonSign",               area: "大阪", genres: ["かわいい", "王道"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "naniwa-palette",  name: "なにわぱれっと",         agency: "サウンドルーツ",         area: "大阪", genres: ["かわいい", "王道"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "osaka24girls",    name: "大阪24区ガールズ",       agency: "サウンドルーツ",         area: "大阪", genres: ["かわいい", "王道"], provisional: true, supplementary: false, officialSite: "http://www.osaka24.jp/", sns: { x: "https://x.com/osaka24girls", instagram: "", youtube: "", tiktok: "" } },
+  { id: "little-chainon",  name: "リトルシェノン",         agency: "サウンドルーツ",         area: "大阪", genres: ["かわいい", "王道"], provisional: true, supplementary: false, officialSite: "", sns: { x: "https://x.com/little_chainon", instagram: "", youtube: "", tiktok: "" } },
+  { id: "niyon",           name: "にぃよん！",             agency: "サウンドルーツ",         area: "大阪", genres: ["かわいい", "王道"], provisional: true, supplementary: false, officialSite: "", sns: { x: "https://x.com/niyon_ogp", instagram: "", youtube: "", tiktok: "" } },
+  { id: "fille-mimi",      name: "Fille mimi",             agency: "LadyPromotion",          area: "大阪", genres: ["王道", "かわいい"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "melucharm",       name: "MeluCharm",              agency: "LadyPromotion",          area: "大阪", genres: ["王道", "かわいい"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "wirumeri",        name: "うぃるめり！",           agency: "",                       area: "大阪", genres: ["かわいい"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "mugenkonze",      name: "むげんこんぜ",           agency: "",                       area: "大阪", genres: ["かわいい", "個性派"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "ribbon-present",  name: "リボンのないぷれぜんと", agency: "",                       area: "大阪", genres: ["かわいい"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "fortuness",       name: "Fortuness",              agency: "",                       area: "大阪", genres: ["王道"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "kimini-aitai",    name: "KiMiNiAiTAi",            agency: "",                       area: "大阪", genres: ["かわいい"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "kanjosen",        name: "感情線は時をこえて",     agency: "",                       area: "大阪", genres: ["個性派"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "gutcrew",         name: "グットクルー",           agency: "",                       area: "大阪", genres: ["王道"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "qualy",           name: "Qu♡Aly",                agency: "Fine Promotion",         area: "大阪", genres: ["かわいい"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "planexia",        name: "宇宙∞プラネクシア",     agency: "mint Music ENTERTAINMENT", area: "大阪", genres: ["個性派", "ポップ"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "tune-time-capsule", name: "tune time capsule",    agency: "Nord Tune Records",      area: "大阪", genres: ["ポップ"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "neterudia",       name: "ネテルダイヤ",           agency: "HapinomaSound",          area: "大阪", genres: ["ロック", "個性派"], provisional: true, supplementary: false, officialSite: "https://neterudia.com", sns: { x: "https://x.com/ndia_official", instagram: "", youtube: "", tiktok: "" } },
+  { id: "galnoa",          name: "GΛLNØA",                 agency: "",                       area: "大阪", genres: ["ロック"], provisional: true, supplementary: false, officialSite: "", sns: { x: "", instagram: "", youtube: "", tiktok: "" } },
+  { id: "w-doublev",       name: "W.ダブルヴィー",         agency: "mint Music ENTERTAINMENT", area: "大阪", genres: ["王道", "かわいい"], provisional: true, supplementary: false, officialSite: "https://www.mme.tokyo/w", sns: { x: "https://x.com/w__official", instagram: "https://www.instagram.com/w.__official", youtube: "", tiktok: "" } },
+  { id: "syukasyun",       name: "新章 大阪☆春夏秋冬",    agency: "ハッピータイム事務所",   area: "大阪", genres: ["ロック", "ポップ"], provisional: true, supplementary: false, officialSite: "https://syukasyun.com/", sns: { x: "https://x.com/syukasyun", instagram: "https://www.instagram.com/ssfw_syukasyun", youtube: "", tiktok: "https://www.tiktok.com/@osaka_syukasyun" } },
+  { id: "fantas",          name: "ふぁんたす！",           agency: "Atlast",                 area: "大阪", genres: ["かわいい", "ポップ"], provisional: true, supplementary: false, officialSite: "", sns: { x: "https://x.com/fantas_idol", instagram: "https://www.instagram.com/fantas_idol", youtube: "", tiktok: "https://www.tiktok.com/@fantas_idol" } },
 ];
 
 // グループのジャンル絞り込み用

@@ -207,6 +207,7 @@ button { font: inherit; cursor: pointer; }
   display: flex; align-items: center; justify-content: center;
   font-weight: 800; font-size: .8rem; border: 1px solid var(--pink-pale);
 }
+.grow-rank.area { font-size: .6rem; letter-spacing: .02em; }
 .grow-rank.r1 { background: #f6d365; border-color: var(--gold); color: #6b5600; }
 .grow-rank.r2 { background: #e8e8ec; border-color: #b9b9c2; color: #44444c; }
 .grow-rank.r3 { background: #f0c297; border-color: #c98a4b; color: #6b3d00; }

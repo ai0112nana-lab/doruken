@@ -22,7 +22,7 @@
 <div class="ticker" id="ticker" aria-label="ライブ速報">
 <span class="ticker-label">速報</span>
 <span class="item">ライブ情報は公式発表を確認して掲載します</span>
-<span class="item">掲載メンバー40名・グループ30組（仮データで制作中）</span>
+<span class="item">掲載メンバー40名・グループ60組（仮データで制作中）</span>
 </div>
 
 <!-- ============ トップ（メンバー主役） ============ -->
@@ -146,8 +146,13 @@
 <div class="wrap">
 <a class="back-link" href="#/">← トップに戻る</a>
 <section class="box">
-<div class="box-head">グループ一覧 <small>｜ 全30組</small></div>
+<div class="box-head">グループ一覧 <small>｜ 全60組（全国30組＋大阪30組）</small></div>
 <div class="box-body">
+<div class="chips" id="group-area-filters" style="margin-bottom:10px">
+<button type="button" class="chip" data-garea="all" aria-pressed="true">すべてのエリア</button>
+<button type="button" class="chip" data-garea="東京" aria-pressed="false">東京</button>
+<button type="button" class="chip" data-garea="大阪" aria-pressed="false">大阪</button>
+</div>
 <form class="search-box" id="group-search" role="search" style="margin-bottom:10px">
 <div>
 <label for="gq">キーワード（グループ名）</label>
@@ -183,7 +188,7 @@
 <section class="box">
 <div class="box-head">人気グループランキング <small>｜ X Power順位</small></div>
 <div class="box-body">
-<p class="section-lead">順位は「地下アイドル戦線 X Powerランキング」を2026-12-05に確認した時点のものです。</p>
+<p class="section-lead">順位は「地下アイドル戦線 X Powerランキング」を2026-12-05に確認した時点のものです（大阪エリア追加枠のグループはランキング対象外のため載せていません）。</p>
 <div class="rank-list" id="rank-list"></div>
 </div>
 </section>
@@ -202,7 +207,7 @@
 <div class="box-head">所属メンバー</div>
 <div class="box-body">
 <div class="member-grid" id="group-members"></div>
-<p class="empty" id="group-members-empty" hidden>このグループのメンバーはまだ登録されていません（現在は5グループのみ掲載）。</p>
+<p class="empty" id="group-members-empty" hidden>メンバー情報は準備中です（公式プロフィールを確認してから追加します）。</p>
 </div>
 </section>
 </div>
@@ -430,7 +435,7 @@ return d.getFullYear() + "/" + pad(d.getMonth() + 1) + "/" + pad(d.getDate()) +
 }
 
 // ---------- 状態 ----------
-var state = { mq: "", type: "", newcomer: false, group: "", color: "", month: "", area: "", height: "", age: "", gq: ""};
+var state = { mq: "", type: "", newcomer: false, group: "", color: "", month: "", area: "", height: "", age: "", gq: "", garea: ""};
 
 // ---------- フィルタ選択肢の生成 ----------
 var groupSel = document.getElementById("f-group");
@@ -532,9 +537,12 @@ memberGridEl.addEventListener("click", onMemberGridClick);
 var groupListEl = document.getElementById("group-list");
 function groupRow(g) {
 var rcls = g.rank === 1? "r1": g.rank === 2? "r2": g.rank === 3? "r3": "";
+var rankBadge = typeof g.rank === "number"
+? '<span class="grow-rank ' + rcls + '">' + g.rank + '</span>'
+: '<span class="grow-rank area">' + esc(g.area) + '</span>';
 var count = MEMBERS.filter(function (m) { return m.groupId === g.id;}).length;
 return '<button type="button" class="grow-item" data-group="' + esc(g.id) + '">' +
-'<span class="grow-rank ' + rcls + '">' + g.rank + '</span>' +
+rankBadge +
 '<span><span class="grow-name">' + esc(g.name) + '</span><br>' +
 '<span class="grow-meta">' + esc(g.area) + (g.agency? "｜" + esc(g.agency): "") +
 (count? "｜メンバー" + count + "名掲載": "｜メンバー準備中") +
@@ -542,7 +550,10 @@ return '<button type="button" class="grow-item" data-group="' + esc(g.id) + '">'
 }
 function renderGroups() {
 var q = state.gq.trim().toLowerCase();
-var list = GROUPS.filter(function (g) { return!q || g.name.toLowerCase().indexOf(q)!== -1;});
+var list = GROUPS.filter(function (g) {
+if (state.garea && g.area!== state.garea) return false;
+return!q || g.name.toLowerCase().indexOf(q)!== -1;
+});
 groupListEl.innerHTML = list.map(groupRow).join("");
 document.getElementById("group-empty").hidden = list.length > 0;
 document.getElementById("group-count").textContent = list.length + "組（全" + GROUPS.length + "組）";
@@ -555,7 +566,7 @@ if (row) location.hash = "#/group/" + row.getAttribute("data-group");
 // ---------- ランキング（#/ranking ページ・全グループ） ----------
 var medals = { 1: "🥇", 2: "🥈", 3: "🥉"};
 function renderRanking() {
-var list = GROUPS.slice().sort(function (a, b) { return a.rank - b.rank;});
+var list = GROUPS.filter(function (g) { return typeof g.rank === "number";}).sort(function (a, b) { return a.rank - b.rank;});
 document.getElementById("rank-list").innerHTML = list.map(function (g) {
 return '<button type="button" class="rank-item" data-group="' + esc(g.id) + '">' +
 '<span class="rank-medal">' + (medals[g.rank] || g.rank) + '</span>' +
@@ -653,7 +664,7 @@ var seen = [];
 LIVES.forEach(function (l) { if (seen.indexOf(l.groupId) === -1) seen.push(l.groupId);});
 seen.sort(function (a, b) {
 var ga = groupById(a), gb = groupById(b);
-return (ga? ga.rank: 99) - (gb? gb.rank: 99);
+return (ga && ga.rank? ga.rank: 99) - (gb && gb.rank? gb.rank: 99);
 });
 seen.forEach(function (id) {
 var g = groupById(id);
@@ -742,6 +753,16 @@ areaSel.addEventListener("change", function (e) { state.area = e.target.value; r
 document.getElementById("f-height").addEventListener("change", function (e) { state.height = e.target.value; renderMembers();});
 document.getElementById("f-age").addEventListener("change", function (e) { state.age = e.target.value; renderMembers();});
 document.getElementById("gq").addEventListener("input", function (e) { state.gq = e.target.value; renderGroups();});
+document.getElementById("group-area-filters").addEventListener("click", function (e) {
+var btn = e.target.closest("[data-garea]");
+if (!btn) return;
+var v = btn.getAttribute("data-garea");
+state.garea = v === "all"? "": v;
+document.querySelectorAll("#group-area-filters [data-garea]").forEach(function (b) {
+b.setAttribute("aria-pressed", String(b.getAttribute("data-garea") === v));
+});
+renderGroups();
+});
 
 // ---------- 詳細ビュー ----------
 function renderGroupDetail(g) {
@@ -752,7 +773,7 @@ if (g.provisional) html += '<p class="notice">ジャンルタグは仮です。�
 html += '<div class="detail-photo" style="background:' + colorFor(g.id) + '">' + esc(initials(g.name)) + photoImgHtml(g.photo, g.name, "detail-img") + '</div>';
 html += '<table class="info-table">' +
 '<tr><th>グループ名</th><td class="hl">' + esc(g.name) + '</td></tr>' +
-'<tr><th>ランキング</th><td>' + g.rank + '位（2026-12-05確認時点）</td></tr>' +
+'<tr><th>ランキング</th><td>' + (typeof g.rank === "number"? g.rank + '位（2026-12-05確認時点）': '対象外（エリア追加枠）') + '</td></tr>' +
 '<tr><th>拠点エリア</th><td>' + esc(g.area) + '</td></tr>' +
 '<tr><th>事務所／プロジェクト</th><td>' + (g.agency? esc(g.agency): '（未記入・確認後に追加）') + '</td></tr>' +
 '<tr><th>ジャンル（仮）</th><td>' + g.genres.map(esc).join('／') + '</td></tr>' +
