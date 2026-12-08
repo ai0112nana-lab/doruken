@@ -954,9 +954,20 @@ function show(name) {
 Object.keys(views).forEach(function (k) { views[k].hidden = k!== name;});
 window.scrollTo(0, 0);
 }
+// ナビの選択中ピルに締め色を付ける（現在ページの表示だけ）
+function markNav(section) {
+var target = "#/members";
+if (section === "lives") target = "#/lives";
+else if (section === "groups" || section === "group") target = "#/groups";
+else if (section === "ranking") target = "#/ranking";
+document.querySelectorAll(".site-header nav a").forEach(function (a) {
+a.classList.toggle("active", a.getAttribute("href") === target);
+});
+}
 function route() {
 var hash = location.hash || "#/";
 var parts = hash.replace(/^#\//, "").split("/");
+markNav(parts[0]);
 if (parts[0] === "group" && parts[1]) {
 var g = groupById(parts[1]);
 if (g) { renderGroupDetail(g); show("group"); return;}

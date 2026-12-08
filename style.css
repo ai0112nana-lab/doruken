@@ -10,7 +10,9 @@
      アクセントピンクだけに絞り、読みやすさを保つ */
   --red: #e5639a;        /* メインアクセント（罫線・装飾用） */
   --red-dark: #b23a72;   /* 文字用アクセント（白地で読める濃さ） */
-  --accent-deep: #ce4783; /* 塗りボタン用（白文字を載せる） */
+  --accent-deep: #7c2d4e; /* 締め色（深いラズベリーワイン）。使う場所は
+     ロゴ／見出しマーカー／主要ボタン／ナビ選択中／リンクhover／速報ラベル／
+     強調数字だけに絞る。大きな面や本文には使わない */
   --pink: #f2a7c3;
   --pink-soft: #fdeef4;
   --pink-pale: #fbd9e6;
@@ -37,6 +39,7 @@ body {
 }
 
 a { color: var(--red-dark); text-decoration: none; }
+a:hover { color: var(--accent-deep); }
 button { font: inherit; cursor: pointer; }
 
 /* ---------- ヘッダー（赤系バー） ---------- */
@@ -45,16 +48,22 @@ button { font: inherit; cursor: pointer; }
   background: linear-gradient(90deg, var(--bar2), var(--bar) 55%, #fce4ee);
   padding: 10px 14px;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  box-shadow: 0 2px 6px rgba(206, 71, 131, .25);
+  box-shadow: 0 2px 6px rgba(124, 45, 78, .18);
 }
 .logo { font-weight: 900; font-size: 1.3rem; letter-spacing: .06em; color: var(--ink); }
-.logo span { color: var(--red-dark); }
+.logo span { color: var(--accent-deep); }
 .site-header nav { display: flex; gap: 6px; font-size: .82rem; flex-wrap: wrap; justify-content: flex-end; }
 .site-header nav a {
   color: var(--ink); background: rgba(255,255,255,.55);
   border: 1px solid rgba(178, 58, 114, .35); border-radius: 6px;
   padding: 4px 10px; font-weight: 700;
 }
+.site-header nav a.active {
+  background: var(--accent-deep); color: #fff;
+  border-color: var(--accent-deep);
+}
+.site-header nav a:hover { color: var(--accent-deep); }
+.site-header nav a.active:hover { color: #fff; }
 
 /* ---------- 速報バー ---------- */
 .ticker {
@@ -64,7 +73,7 @@ button { font: inherit; cursor: pointer; }
   overflow-x: auto; white-space: nowrap;
 }
 .ticker .ticker-label {
-  background: var(--red-dark); color: #fff; font-weight: 800;
+  background: var(--accent-deep); color: #fff; font-weight: 800;
   border-radius: 4px; padding: 1px 8px; flex: none;
 }
 .ticker span.item { flex: none; }
@@ -87,7 +96,7 @@ button { font: inherit; cursor: pointer; }
 .box-head::before, .sec-head::before {
   content: ""; display: inline-block;
   width: 5px; height: 1em; border-radius: 3px;
-  background: var(--red); margin-right: 9px; vertical-align: -2px;
+  background: var(--accent-deep); margin-right: 9px; vertical-align: -2px;
 }
 .box-head { padding: 18px 18px 0; }
 .box-head small, .sec-head small { font-weight: 400; font-size: .75rem; color: var(--muted); }
@@ -130,7 +139,7 @@ button { font: inherit; cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--red-dark); color: #fff; }
 .flag-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .flag-note { font-size: .76rem; color: var(--muted); }
-.result-count { font-size: .82rem; font-weight: 700; color: var(--red-dark); }
+.result-count { font-size: .82rem; font-weight: 700; color: var(--accent-deep); }
 
 /* ---------- メンバーカード（主役・縦長写真枠） ---------- */
 .member-grid {
@@ -250,7 +259,7 @@ button { font: inherit; cursor: pointer; }
 
 /* ---------- ファンの声（メンバー詳細の口コミ） ---------- */
 .c-summary { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-.c-summary .summary-num { font-weight: 900; font-size: 1.25rem; color: var(--red-dark); }
+.c-summary .summary-num { font-weight: 900; font-size: 1.25rem; color: var(--accent-deep); }
 .c-summary .summary-count { font-size: .8rem; color: var(--muted); }
 
 .comment-form { display: grid; gap: 12px; background: var(--pink-soft); border-radius: 10px; padding: 14px; margin-bottom: 18px; }
@@ -267,7 +276,7 @@ button { font: inherit; cursor: pointer; }
 .star-value { margin-left: 8px; font-weight: 800; color: var(--red-dark); font-size: .95rem; }
 .c-error { color: #b00020; font-size: .82rem; font-weight: 700; }
 .c-submit {
-  background: var(--accent-deep); color: #fff; border: 1px solid var(--red-dark);
+  background: var(--accent-deep); color: #fff; border: 1px solid var(--accent-deep);
   border-radius: 6px; padding: 10px; font-weight: 800; font-size: .95rem;
 }
 .c-note { font-size: .72rem; color: var(--muted); }
@@ -297,7 +306,7 @@ button { font: inherit; cursor: pointer; }
   background: #fff; border-radius: 999px; padding: 5px 14px;
   font-size: .82rem; font-weight: 700;
 }
-.sns-btn:hover { background: var(--red-dark); color: #fff; }
+.sns-btn:hover { background: var(--accent-deep); color: #fff; border-color: var(--accent-deep); }
 
 /* ---------- ライブ予定 ---------- */
 .live-date-head { font-size: 1rem; font-weight: 800; color: var(--red-dark); margin: 16px 0 8px; }
