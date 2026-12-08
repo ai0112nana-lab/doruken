@@ -213,6 +213,12 @@ button { font: inherit; cursor: pointer; }
 .grow-rank.r3 { background: #f0c297; border-color: #c98a4b; color: #6b3d00; }
 .grow-name { font-weight: 700; font-size: .92rem; }
 .grow-meta { font-size: .72rem; color: var(--muted); }
+/* 拠点ラベル: 全グループ共通の位置・見た目で出す小さな中立色ラベル（バッジほど主張しない） */
+.grow-base {
+  display: inline-block; font-size: .68rem; color: var(--muted);
+  background: #faf3f6; border: 1px solid var(--line); border-radius: 999px;
+  padding: 0 7px; line-height: 1.7; vertical-align: 1px;
+}
 
 /* ---------- ランキング ---------- */
 .rank-list { display: grid; gap: 8px; }

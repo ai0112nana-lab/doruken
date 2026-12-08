@@ -527,7 +527,7 @@ var count = MEMBERS.filter(function (m) { return m.groupId === g.id;}).length;
 return '<button type="button" class="grow-item" data-group="' + esc(g.id) + '">' +
 rankBadge +
 '<span><span class="grow-name">' + esc(g.name) + '</span><br>' +
-'<span class="grow-meta">' + esc(g.area) + (g.agency? "｜" + esc(g.agency): "") +
+'<span class="grow-meta"><span class="grow-base">拠点：' + esc(g.area) + '</span>' + (g.agency? "｜" + esc(g.agency): "") +
 (count? "｜メンバー" + count + "名掲載": "｜メンバー準備中") +
 (g.supplementary? "｜補完枠": "") + '</span></span></button>';
 }
@@ -756,8 +756,8 @@ if (g.provisional) html += '<p class="notice">ジャンルタグは仮です。�
 html += '<div class="detail-photo" style="background:' + colorFor(g.id) + '">' + esc(initials(g.name)) + photoImgHtml(g.photo, g.name, "detail-img") + '</div>';
 html += '<table class="info-table">' +
 '<tr><th>グループ名</th><td class="hl">' + esc(g.name) + '</td></tr>' +
-'<tr><th>ランキング</th><td>' + (typeof g.rank === "number"? g.rank + '位（2026-12-05確認時点）': '対象外（エリア追加枠）') + '</td></tr>' +
 '<tr><th>拠点</th><td>' + esc(g.area) + '</td></tr>' +
+'<tr><th>ランキング</th><td>' + (typeof g.rank === "number"? g.rank + '位（2026-12-05確認時点）': '対象外（エリア追加枠）') + '</td></tr>' +
 '<tr><th>事務所／プロジェクト</th><td>' + (g.agency? esc(g.agency): '（未記入・確認後に追加）') + '</td></tr>' +
 '<tr><th>ジャンル（仮）</th><td>' + g.genres.map(esc).join('／') + '</td></tr>' +
 '<tr><th>公式サイト</th><td>' + (g.officialSite? '<a href="' + esc(g.officialSite) + '" target="_blank" rel="noopener">' + esc(g.officialSite) + '</a>': '（公式確認後に追加）') + '</td></tr>' +
@@ -787,6 +787,7 @@ html += '<div style="text-align:center;margin-bottom:10px">' + displayBadges(m).
 html += '<table class="info-table">' +
 '<tr><th>名前</th><td class="hl">' + esc(m.name) + '</td></tr>' +
 '<tr><th>所属グループ</th><td>' + (g? '<a href="#/group/' + esc(g.id) + '">' + esc(g.name) + '</a>': '') + '</td></tr>' +
+'<tr><th>所属グループの拠点</th><td>' + (g? esc(g.area): '') + '</td></tr>' +
 '<tr><th>担当カラー</th><td>' + (m.color? (memberColorHex(m)? '<span class="color-swatch" style="background:' + memberColorHex(m) + '"></span>': '') + esc(m.color): '（公式確認後に追加）') + '</td></tr>' +
 '<tr><th>誕生日</th><td>' + (m.birthday? esc(m.birthday) + (ageOf(m) !== null? '（' + ageOf(m) + '歳）': ''): '（公式確認後に追加）') + '</td></tr>' +
 '<tr><th>出身地</th><td>' + (m.birthplace? esc(m.birthplace): '（公式確認後に追加）') + '</td></tr>' +
