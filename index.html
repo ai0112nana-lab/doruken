@@ -30,8 +30,8 @@
 <div class="wrap">
 <div class="hero">
 <h1>好みの<span class="accent">女の子</span>から、推しを探す。</h1>
-<p>メンバー個人のカードが主役の一覧サイト。タイプ・担当カラー・誕生月・出身エリア・身長帯・年齢帯で絞り込めます。<br>
-※メンバー情報は公開プロフィールで確認できた範囲のみ掲載。タイプタグと一部のバッジは仮（サンプル）です。</p>
+<p>タイプや担当カラーなどで、好みのメンバーを絞り込めます。</p>
+<p class="hero-note">※メンバー情報は公開プロフィールで確認できた範囲のみ掲載。タイプタグと一部のバッジは仮（サンプル）です。</p>
 </div>
 
 <!-- メンバー検索（メイン） -->
@@ -51,6 +51,8 @@
 <button type="button" class="chip" id="f-new" aria-pressed="false">新人のみ</button>
 <span class="flag-note">加入が確認できた新人メンバーだけを表示します</span>
 </div>
+<button type="button" class="detail-toggle" id="detail-toggle" aria-expanded="false" aria-controls="detail-filters">詳しく絞り込む</button>
+<div id="detail-filters" hidden>
 <div class="filter-grid">
 <div>
 <label for="f-group">グループ</label>
@@ -96,72 +98,18 @@
 </select>
 </div>
 </div>
+<p class="section-lead" style="margin:10px 0 0">※カラー・誕生月・出身・身長・年齢（生年）が未登録のメンバーは、その条件で絞り込むと表示されません（公式確認後に順次追加）。年齢は生年月日から自動計算しています。</p>
+</div>
 <p class="result-count" id="member-count" aria-live="polite"></p>
-<p class="section-lead" style="margin:0">※カラー・誕生月・出身・身長・年齢（生年）が未登録のメンバーは、その条件で絞り込むと表示されません（公式確認後に順次追加）。年齢は生年月日から自動計算しています。</p>
 </form>
 </div>
 </section>
 
 <!-- メンバー一覧（主役） -->
-<section class="box">
-<div class="box-head">メンバー一覧 <small>｜ カードを押すとプロフィールが開きます</small></div>
-<div class="box-body">
+<section class="plain-sec">
+<h2 class="sec-head">メンバー一覧 <small>｜ カードを押すとプロフィールが開きます</small></h2>
 <div class="member-grid" id="member-grid"></div>
 <p class="empty" id="member-empty" hidden>条件に合うメンバーが見つかりませんでした。条件をゆるめてみてください。</p>
-</div>
-</section>
-
-<!-- 最新投稿 -->
-<section class="box">
-<div class="box-head">メンバーの最新投稿 <small>｜ SNS更新（サンプル）</small></div>
-<div class="box-body">
-<div class="post-strip" id="post-strip"></div>
-</div>
-</section>
-
-<!-- 人気ランキング -->
-<section class="box" id="ranking">
-<div class="box-head">人気グループランキング <small>｜ X Power順位 TOP5</small></div>
-<div class="box-body">
-<p class="section-lead">順位は「地下アイドル戦線 X Powerランキング」を2026-12-05に確認した時点のものです。</p>
-<div class="rank-list" id="rank-list"></div>
-</div>
-</section>
-
-<!-- グループ一覧（コンパクト・二次） -->
-<section class="box" id="groups">
-<div class="box-head">グループ一覧 <small>｜ 全30組・コンパクト表示</small></div>
-<div class="box-body">
-<form class="search-box" id="group-search" role="search" style="margin-bottom:10px">
-<div>
-<label for="gq">キーワード（グループ名）</label>
-<input type="search" id="gq" placeholder="例：iLiFE!、FRUITS、虹" autocomplete="off">
-</div>
-<p class="result-count" id="group-count" aria-live="polite"></p>
-</form>
-<div class="group-list" id="group-list"></div>
-<p class="empty" id="group-empty" hidden>条件に合うグループが見つかりませんでした。</p>
-</div>
-</section>
-
-<!-- 料金目安 -->
-<section class="box">
-<div class="box-head">チケット・特典会 料金の目安 <small>｜ 仮・グループにより異なります</small></div>
-<div class="box-body">
-<table class="info-table">
-<tr><th>ライブチケット（一般）</th><td>¥2,000〜¥4,000 前後（仮）</td></tr>
-<tr><th>ライブチケット（前方エリア）</th><td>¥5,000〜¥9,000 前後（仮）</td></tr>
-<tr><th>チェキ 1枚（特典会）</th><td>¥1,000〜¥2,000 前後（仮）</td></tr>
-<tr><th>グッズ（Tシャツ等）</th><td>¥3,000〜¥5,000 前後（仮）</td></tr>
-<tr><th>備考</th><td>すべて目安です。料金はグループ・公演ごとに異なります。必ず公式発表で確認してください。</td></tr>
-</table>
-</div>
-</section>
-
-<!-- ファンの声 -->
-<section class="box">
-<div class="box-head">ファンの声 <small>｜ サンプル</small></div>
-<div class="box-body" id="voice-list"></div>
 </section>
 </div>
 </main>
@@ -188,6 +136,55 @@
 <div id="live-list"></div>
 <p class="empty" id="live-empty" hidden>条件に合うライブ予定がありません。</p>
 <p class="section-lead" style="margin-top:10px">※予定は変更・中止になる場合があります。必ず公式発表とチケットページで最新情報を確認してください。各公演の「公式発表」リンクが出典です（確認日も併記）。</p>
+</div>
+</section>
+</div>
+</main>
+
+<!-- ============ グループ一覧ビュー ============ -->
+<main id="view-groups" hidden>
+<div class="wrap">
+<a class="back-link" href="#/">← トップに戻る</a>
+<section class="box">
+<div class="box-head">グループ一覧 <small>｜ 全30組</small></div>
+<div class="box-body">
+<form class="search-box" id="group-search" role="search" style="margin-bottom:10px">
+<div>
+<label for="gq">キーワード（グループ名）</label>
+<input type="search" id="gq" placeholder="例：iLiFE!、FRUITS、虹" autocomplete="off">
+</div>
+<p class="result-count" id="group-count" aria-live="polite"></p>
+</form>
+<div class="group-list" id="group-list"></div>
+<p class="empty" id="group-empty" hidden>条件に合うグループが見つかりませんでした。</p>
+</div>
+</section>
+
+<!-- 料金目安（トップから移設） -->
+<section class="box">
+<div class="box-head">チケット・特典会 料金の目安 <small>｜ 仮・グループにより異なります</small></div>
+<div class="box-body">
+<table class="info-table">
+<tr><th>ライブチケット（一般）</th><td>¥2,000〜¥4,000 前後（仮）</td></tr>
+<tr><th>ライブチケット（前方エリア）</th><td>¥5,000〜¥9,000 前後（仮）</td></tr>
+<tr><th>チェキ 1枚（特典会）</th><td>¥1,000〜¥2,000 前後（仮）</td></tr>
+<tr><th>グッズ（Tシャツ等）</th><td>¥3,000〜¥5,000 前後（仮）</td></tr>
+<tr><th>備考</th><td>すべて目安です。料金はグループ・公演ごとに異なります。必ず公式発表で確認してください。</td></tr>
+</table>
+</div>
+</section>
+</div>
+</main>
+
+<!-- ============ ランキングビュー ============ -->
+<main id="view-ranking" hidden>
+<div class="wrap">
+<a class="back-link" href="#/">← トップに戻る</a>
+<section class="box">
+<div class="box-head">人気グループランキング <small>｜ X Power順位</small></div>
+<div class="box-body">
+<p class="section-lead">順位は「地下アイドル戦線 X Powerランキング」を2026-12-05に確認した時点のものです。</p>
+<div class="rank-list" id="rank-list"></div>
 </div>
 </section>
 </div>
@@ -220,7 +217,7 @@
 <div class="box-body" id="member-detail"></div>
 </section>
 <section class="box">
-<div class="box-head">コメント・評価 <small>｜ 星は0.5刻みで付けられます</small></div>
+<div class="box-head">ファンの声 <small>｜ みんなの感想・評価（星は0.5刻み）</small></div>
 <div class="box-body" id="member-comments"></div>
 </section>
 </div>
@@ -271,13 +268,6 @@ function snsButtonsHtml(sns) {
 return snsEntries(sns).map(function (e) {
 return '<a class="sns-btn" href="' + esc(e.url) + '" target="_blank" rel="noopener">' + esc(e.label) + '</a>';
 }).join("");
-}
-function snsPillsHtml(sns) {
-var entries = snsEntries(sns);
-if (!entries.length) return "";
-return '<span class="mcard-sns">' + entries.map(function (e) {
-return '<span class="sns-pill">' + esc(e.label) + '</span>';
-}).join("") + '</span>';
 }
 
 // 出身地 -> エリア判定
@@ -503,11 +493,11 @@ return true;
 function memberCard(m) {
 var g = groupById(m.groupId);
 var badges = displayBadges(m).map(badgeHtml).join("");
+// カード表面は1行だけ：誕生日と出身地（短く）。カラーは下端の色帯、
+// タイプタグ・SNS・加入時期などは詳細ページに寄せる
 var meta = [];
-if (m.color) meta.push("担当：" + esc(m.color));
-if (m.birthday) meta.push("誕生日：" + esc(m.birthday));
-if (m.birthplace) meta.push("出身：" + esc(m.birthplace));
-if (m.heightCm!= null) meta.push(esc(m.heightCm) + "cm");
+if (m.birthday) meta.push(esc(m.birthday));
+if (m.birthplace) meta.push(esc(m.birthplace));
 var summary = ratingSummary(m.id);
 var ratingHtml = summary? '<span class="mcard-rating">' + starsHtml(summary.avg, "small") +
 '<span>' + summary.avg.toFixed(1) + '（' + summary.count + '件）</span></span>': '';
@@ -520,10 +510,7 @@ photoImgHtml(m.photo, m.name, "mcard-img") +
 '<span class="mcard-body">' +
 '<span class="mcard-name">' + esc(m.name) + '</span>' +
 '<span class="mcard-group">' + (g? esc(g.name): "") + '</span>' +
-(joinedLabel(m)? '<span class="mcard-joined">' + esc(joinedLabel(m)) + '</span>': '') +
-(meta.length? '<span class="mcard-meta">' + meta.join("｜") + '</span>': '<span class="mcard-meta">プロフィール詳細は公式確認後に追加</span>') +
-'<span class="mcard-types">#' + m.types.map(esc).join(" #") + '（仮）</span>' +
-snsPillsHtml(m.sns) +
+(meta.length? '<span class="mcard-meta">' + meta.join("｜") + '</span>': '') +
 ratingHtml +
 '</span></button>';
 }
@@ -532,6 +519,7 @@ var list = filteredMembers();
 memberGridEl.innerHTML = list.map(function (m) { return memberCard(m);}).join("");
 document.getElementById("member-empty").hidden = list.length > 0;
 document.getElementById("member-count").textContent = list.length + "人が見つかりました（全" + MEMBERS.length + "人）";
+updateDetailToggleLabel();
 }
 
 function onMemberGridClick(e) {
@@ -564,15 +552,17 @@ var row = e.target.closest("[data-group]");
 if (row) location.hash = "#/group/" + row.getAttribute("data-group");
 });
 
-// ---------- ランキング TOP5 ----------
-var medals = ["🥇", "🥈", "🥉", "4", "5"];
-document.getElementById("rank-list").innerHTML = GROUPS.filter(function (g) { return g.rank <= 5;})
-.map(function (g, i) {
+// ---------- ランキング（#/ranking ページ・全グループ） ----------
+var medals = { 1: "🥇", 2: "🥈", 3: "🥉"};
+function renderRanking() {
+var list = GROUPS.slice().sort(function (a, b) { return a.rank - b.rank;});
+document.getElementById("rank-list").innerHTML = list.map(function (g) {
 return '<button type="button" class="rank-item" data-group="' + esc(g.id) + '">' +
-'<span class="rank-medal">' + medals[i] + '</span>' +
+'<span class="rank-medal">' + (medals[g.rank] || g.rank) + '</span>' +
 '<span><span class="grow-name">' + esc(g.name) + '</span><br>' +
 '<span class="grow-meta">' + g.rank + "位｜" + esc(g.area) + (g.agency? "｜" + esc(g.agency): "") + '</span></span></button>';
 }).join("");
+}
 document.getElementById("rank-list").addEventListener("click", function (e) {
 var row = e.target.closest("[data-group]");
 if (row) location.hash = "#/group/" + row.getAttribute("data-group");
@@ -718,31 +708,6 @@ renderLivesPage();
 });
 liveGroupSel.addEventListener("change", function (e) { liveState.group = e.target.value; renderLivesPage();});
 
-// ---------- 最新投稿（サンプル） ----------
-var posts = [
-{ memberId: "ilife-riri", date: "2026-12-05", text: "今日のライブありがとうございました！次の公演も楽しみにしていてください♪（サンプル投稿）"},
-{ memberId: "fz-amane", date: "2026-12-05", text: "新曲の練習がんばってます！（サンプル投稿）"},
-{ memberId: "ct-rino", date: "2026-12-04", text: "特典会で会いに来てくれたみなさん、ありがとうございました！（サンプル投稿）"},
-{ memberId: "nf-piano", date: "2026-12-04", text: "今週末のライブ、ぜひ遊びに来てください！（サンプル投稿）"},
-];
-document.getElementById("post-strip").innerHTML = posts.map(function (p) {
-var m = memberById(p.memberId);
-var g = m? groupById(m.groupId): null;
-return '<div class="post-card"><div class="post-head"><span>' + esc(p.date) + '</span><span class="badge sample">サンプル</span></div>' +
-'<div class="post-name">' + (m? esc(m.name): "") + '</div>' +
-'<div class="mcard-group">' + (g? esc(g.name): "") + '</div><p>' + esc(p.text) + '</p></div>';
-}).join("");
-
-// ---------- ファンの声（サンプル） ----------
-var voices = [
-{ text: "初めてライブに行ったけど、ステージとの距離が近くて楽しかったです。", meta: "サンプル｜ライブ初心者"},
-{ text: "特典会で少しだけ話せて、応援したくなりました。", meta: "サンプル｜ファン歴1年"},
-{ text: "曲が覚えやすくて、コールも初心者でも入りやすかったです。", meta: "サンプル｜ライブ初心者"},
-];
-document.getElementById("voice-list").innerHTML = voices.map(function (v) {
-return '<div class="voice"><p>「' + esc(v.text) + '」</p><p class="voice-meta">' + esc(v.meta) + '</p></div>';
-}).join("");
-
 // ---------- 検索フォーム ----------
 document.getElementById("member-search").addEventListener("submit", function (e) { e.preventDefault();});
 document.getElementById("group-search").addEventListener("submit", function (e) { e.preventDefault();});
@@ -751,6 +716,24 @@ document.getElementById("f-new").addEventListener("click", function (e) {
 state.newcomer = !state.newcomer;
 e.currentTarget.setAttribute("aria-pressed", String(state.newcomer));
 renderMembers();
+});
+// 詳細フィルター（グループ／カラー／誕生月／エリア／身長／年齢）の開閉トグル。
+// 閉じていても、設定中の件数がラベルに出るので状態が分かる
+function detailedFilterCount() {
+return [state.group, state.color, state.month, state.area, state.height, state.age]
+.filter(function (v) { return !!v;}).length;
+}
+function updateDetailToggleLabel() {
+var btn = document.getElementById("detail-toggle");
+if (!btn) return;
+var n = detailedFilterCount();
+btn.textContent = n? "詳しく絞り込む（" + n + "件 設定中）": "詳しく絞り込む";
+}
+document.getElementById("detail-toggle").addEventListener("click", function (e) {
+var panel = document.getElementById("detail-filters");
+var open = panel.hidden;
+panel.hidden = !open;
+e.currentTarget.setAttribute("aria-expanded", String(open));
 });
 groupSel.addEventListener("change", function (e) { state.group = e.target.value; renderMembers();});
 colorSel.addEventListener("change", function (e) { state.color = e.target.value; renderMembers();});
@@ -824,7 +807,7 @@ document.getElementById("member-detail").innerHTML = html;
 renderCommentsSection(m);
 }
 
-// ---------- コメント・評価セクション ----------
+// ---------- ファンの声（口コミ）セクション ----------
 var commentMemberId = null;   // いま開いているメンバーのID
 var selectedRating = 0;       // 入力中の評価（0 = 未選択）
 var hoverRating = 0;          // ホバー中の一時表示（0 = ホバーなし）
@@ -854,7 +837,7 @@ return '<div class="comment">' +
 starsHtml(c.rating, "small") + '<span class="comment-rating-num">' + c.rating.toFixed(1) + '</span>' +
 '<span class="comment-date">' + esc(fmtDateTime(c.ts)) + '</span>' +
 '<button type="button" class="comment-del" data-del="' + esc(c.id) + '">削除</button></div>' +
-(c.text? '<p class="comment-text">' + esc(c.text) + '</p>': '<p class="comment-text muted">（コメントなし・評価のみ）</p>') +
+(c.text? '<p class="comment-text">' + esc(c.text) + '</p>': '<p class="comment-text muted">（感想なし・評価のみ）</p>') +
 '</div>';
 }
 function renderCommentList() {
@@ -868,13 +851,13 @@ var sum = 0;
 list.forEach(function (c) { sum += c.rating;});
 var avg = sum / list.length;
 sumEl.innerHTML = starsHtml(avg) + '<span class="summary-num">' + avg.toFixed(1) + '</span>' +
-'<span class="summary-count">評価 ' + list.length + '件</span>';
+'<span class="summary-count">感想 ' + list.length + '件</span>';
 } else {
-sumEl.innerHTML = '<span class="summary-count">まだ評価がありません。最初の評価を付けられます。</span>';
+sumEl.innerHTML = '<span class="summary-count">まだ感想がありません。最初の感想を投稿できます。</span>';
 }
 }
 listEl.innerHTML = list.length? list.map(commentItemHtml).join(""):
-'<p class="empty">まだコメントがありません。</p>';
+'<p class="empty">まだ感想がありません。</p>';
 }
 function renderCommentsSection(m) {
 commentMemberId = m.id;
@@ -891,11 +874,11 @@ return '<button type="button" class="star-btn" data-star="' + i + '" aria-label=
 '<span class="star-value" id="c-star-value">未選択</span></div></div>' +
 '<div class="c-field"><label for="c-name">ニックネーム（任意）</label>' +
 '<input type="text" id="c-name" maxlength="' + COMMENT_NAME_MAX + '" placeholder="空欄なら「' + DEFAULT_NAME + '」になります" autocomplete="off"></div>' +
-'<div class="c-field"><label for="c-text">コメント（任意・' + COMMENT_TEXT_MAX + '文字まで）</label>' +
+'<div class="c-field"><label for="c-text">感想・応援メッセージ（任意・' + COMMENT_TEXT_MAX + '文字まで）</label>' +
 '<textarea id="c-text" rows="3" maxlength="' + COMMENT_TEXT_MAX + '" placeholder="応援メッセージやライブの感想など"></textarea></div>' +
 '<p class="c-error" id="c-error" hidden></p>' +
-'<button type="submit" class="c-submit">評価・コメントを投稿する</button>' +
-'<p class="c-note">※コメントは今はこの端末の中だけに保存されます（他の人には見えません）。みんなで共有できる仕組みは後から追加予定です。</p>' +
+'<button type="submit" class="c-submit">感想を投稿する</button>' +
+'<p class="c-note">※感想は今はこの端末の中だけに保存されます（他の人には見えません）。共有できる仕組みは後から追加予定です。</p>' +
 '</form>' +
 '<div class="comment-list" id="c-list"></div>';
 document.getElementById("member-comments").innerHTML = html;
@@ -964,6 +947,8 @@ list: document.getElementById("view-list"),
 group: document.getElementById("view-group"),
 member: document.getElementById("view-member"),
 lives: document.getElementById("view-lives"),
+groups: document.getElementById("view-groups"),
+ranking: document.getElementById("view-ranking"),
 };
 function show(name) {
 Object.keys(views).forEach(function (k) { views[k].hidden = k!== name;});
@@ -981,20 +966,14 @@ var m = memberById(parts[1]);
 if (m) { renderMemberDetail(m); show("member"); return;}
 }
 if (parts[0] === "lives") { renderLivesPage(); show("lives"); return;}
+if (parts[0] === "groups") { renderGroups(); show("groups"); return;}
+if (parts[0] === "ranking") { show("ranking"); return;}
 renderMembers(); // コメントの平均評価をカードへ反映するため再描画
 renderTicker();
 show("list");
 if (parts[0] === "members") {
 var el = document.getElementById("members");
 if (el) el.scrollIntoView();
-}
-if (parts[0] === "groups") {
-var el2 = document.getElementById("groups");
-if (el2) el2.scrollIntoView();
-}
-if (parts[0] === "ranking") {
-var el3 = document.getElementById("ranking");
-if (el3) el3.scrollIntoView();
 }
 }
 window.addEventListener("hashchange", route);
@@ -1003,6 +982,7 @@ window.addEventListener("hashchange", route);
 renderTypeChips();
 renderMembers();
 renderGroups();
+renderRanking();
 renderTicker();
 route();
 })();

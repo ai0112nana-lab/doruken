@@ -69,31 +69,41 @@ button { font: inherit; cursor: pointer; }
 }
 .ticker span.item { flex: none; }
 
-/* ---------- レイアウト＆箱 ---------- */
-.wrap { max-width: 1080px; margin: 0 auto; padding: 0 10px 48px; }
+/* ---------- レイアウト＆見出し（統一スタイル） ---------- */
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 12px 64px; }
+/* 箱は細い枠線だけの静かな見た目に統一。見出しはバーをやめ、
+   小さなピンクのマーカー＋太字テキストの1スタイルだけにする */
 .box {
   background: var(--card);
-  border: 2px solid var(--line-dark);
-  border-radius: 8px;
-  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 32px;
   overflow: hidden;
 }
-.box-head {
-  background: linear-gradient(90deg, var(--bar2), var(--bar));
-  color: var(--ink); font-weight: 800; font-size: 1rem;
-  padding: 8px 12px; letter-spacing: .03em;
+.box-head, .sec-head {
+  color: var(--ink); font-weight: 800; font-size: 1.05rem;
+  letter-spacing: .02em;
 }
-.box-head small { font-weight: 400; font-size: .75rem; opacity: .9; }
-.box-body { padding: 12px; }
+.box-head::before, .sec-head::before {
+  content: ""; display: inline-block;
+  width: 5px; height: 1em; border-radius: 3px;
+  background: var(--red); margin-right: 9px; vertical-align: -2px;
+}
+.box-head { padding: 18px 18px 0; }
+.box-head small, .sec-head small { font-weight: 400; font-size: .75rem; color: var(--muted); }
+.box-body { padding: 14px 18px 20px; }
+.plain-sec { margin-top: 36px; }
+.sec-head { margin: 0 2px 14px; }
 .section-lead { color: var(--muted); font-size: .8rem; margin-bottom: 10px; }
 
 /* ---------- ヒーロー／検索 ---------- */
-.hero { padding: 16px 4px 2px; text-align: center; }
+.hero { padding: 30px 4px 4px; text-align: center; }
 .hero h1 { font-size: 1.35rem; line-height: 1.4; }
 .hero h1 .accent { color: var(--red); }
 .hero p { color: var(--muted); font-size: .84rem; margin-top: 6px; }
+.hero .hero-note { font-size: .74rem; margin-top: 4px; }
 
-.search-box { display: grid; gap: 10px; }
+.search-box { display: grid; gap: 14px; }
 .search-box label { font-size: .76rem; font-weight: 700; color: var(--red-dark); display: block; margin-bottom: 3px; }
 .search-box input[type="search"],
 .search-box select {
@@ -101,9 +111,16 @@ button { font: inherit; cursor: pointer; }
   border: 1px solid var(--line-dark); border-radius: 6px;
   background: #fff; font-size: .95rem; color: var(--ink);
 }
-.filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
 @media (min-width: 720px) { .filter-grid { grid-template-columns: repeat(3, 1fr); } }
-.type-row { background: var(--pink-soft); border: 1px dashed var(--line-dark); border-radius: 6px; padding: 8px; }
+.type-row { padding: 0; }
+/* 詳細フィルターの開閉ボタン。設定中は件数がラベルに出る */
+.detail-toggle {
+  width: 100%; padding: 10px;
+  background: var(--pink-soft); color: var(--red-dark);
+  border: 1px solid var(--line); border-radius: 8px;
+  font-weight: 700; font-size: .88rem;
+}
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
   border: 1px solid var(--red); color: var(--red-dark);
@@ -117,13 +134,13 @@ button { font: inherit; cursor: pointer; }
 
 /* ---------- メンバーカード（主役・縦長写真枠） ---------- */
 .member-grid {
-  display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
 }
-@media (min-width: 720px) { .member-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; } }
+@media (min-width: 720px) { .member-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
 @media (min-width: 1024px) { .member-grid { grid-template-columns: repeat(4, 1fr); } }
 
 .mcard {
-  background: var(--card); border: 1px solid var(--line-dark); border-radius: 8px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
   overflow: hidden; display: flex; flex-direction: column;
   text-align: left; width: 100%; padding: 0;
 }
@@ -151,12 +168,10 @@ button { font: inherit; cursor: pointer; }
   margin-right: 6px; vertical-align: -2px;
   border: 1px solid rgba(74, 43, 56, .22);
 }
-.mcard-body { padding: 8px 10px 10px; display: grid; gap: 2px; }
+.mcard-body { padding: 10px 12px 12px; display: grid; gap: 3px; }
 .mcard-name { font-weight: 800; font-size: 1.02rem; line-height: 1.3; }
 .mcard-group { font-size: .76rem; color: var(--red-dark); font-weight: 700; }
 .mcard-meta { font-size: .74rem; color: var(--muted); }
-.mcard-joined { font-size: .76rem; color: #237a43; font-weight: 800; }
-.mcard-types { font-size: .7rem; color: var(--muted); }
 
 .badge {
   display: inline-block; font-size: .66rem; font-weight: 800;
@@ -200,19 +215,6 @@ button { font: inherit; cursor: pointer; }
 .info-table th { background: var(--pink-soft); color: var(--red-dark); font-weight: 700; white-space: nowrap; width: 32%; }
 .info-table td.hl { font-weight: 700; }
 
-/* ---------- 最新投稿ストリップ ---------- */
-.post-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
-@media (min-width: 720px) { .post-strip { grid-auto-columns: 31%; } }
-.post-card { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: #fff; }
-.post-card .post-head { display: flex; justify-content: space-between; font-size: .74rem; color: var(--muted); margin-bottom: 4px; }
-.post-card .post-name { font-weight: 800; font-size: .9rem; }
-.post-card p { font-size: .82rem; }
-
-/* ---------- ファンの声 ---------- */
-.voice { border: 1px solid var(--line); border-left: 4px solid var(--pink); border-radius: 6px; padding: 9px 11px; margin-bottom: 8px; background: #fff; }
-.voice p { font-size: .85rem; }
-.voice .voice-meta { font-size: .72rem; color: var(--muted); margin-top: 3px; }
-
 /* ---------- 詳細ビュー ---------- */
 .detail-photo {
   aspect-ratio: 16 / 9; border-radius: 8px; margin-bottom: 12px;
@@ -246,12 +248,12 @@ button { font: inherit; cursor: pointer; }
 }
 .stars.small { font-size: .85rem; }
 
-/* ---------- コメント・評価 ---------- */
+/* ---------- ファンの声（メンバー詳細の口コミ） ---------- */
 .c-summary { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .c-summary .summary-num { font-weight: 900; font-size: 1.25rem; color: var(--red-dark); }
 .c-summary .summary-count { font-size: .8rem; color: var(--muted); }
 
-.comment-form { display: grid; gap: 10px; background: var(--pink-soft); border: 1px dashed var(--line-dark); border-radius: 6px; padding: 10px; margin-bottom: 14px; }
+.comment-form { display: grid; gap: 12px; background: var(--pink-soft); border-radius: 10px; padding: 14px; margin-bottom: 18px; }
 .comment-form label { font-size: .76rem; font-weight: 700; color: var(--red-dark); display: block; margin-bottom: 3px; }
 .comment-form input[type="text"],
 .comment-form textarea {
@@ -271,7 +273,7 @@ button { font: inherit; cursor: pointer; }
 .c-note { font-size: .72rem; color: var(--muted); }
 
 .comment-list { display: grid; gap: 8px; }
-.comment { border: 1px solid var(--line); border-left: 4px solid var(--pink); border-radius: 6px; padding: 9px 11px; background: #fff; }
+.comment { border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; background: #fff; }
 .comment-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .comment-name { font-weight: 800; font-size: .88rem; }
 .comment-rating-num { font-weight: 800; font-size: .82rem; color: var(--red-dark); }
@@ -296,12 +298,6 @@ button { font: inherit; cursor: pointer; }
   font-size: .82rem; font-weight: 700;
 }
 .sns-btn:hover { background: var(--red-dark); color: #fff; }
-.mcard-sns { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
-.sns-pill {
-  font-size: .64rem; font-weight: 700; color: var(--red-dark);
-  background: var(--pink-soft); border: 1px solid var(--pink-pale);
-  border-radius: 999px; padding: 1px 7px;
-}
 
 /* ---------- ライブ予定 ---------- */
 .live-date-head { font-size: 1rem; font-weight: 800; color: var(--red-dark); margin: 16px 0 8px; }
