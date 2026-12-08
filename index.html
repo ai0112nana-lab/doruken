@@ -34,16 +34,6 @@
 ※メンバー情報は公開プロフィールで確認できた範囲のみ掲載。タイプタグと一部のバッジは仮（サンプル）です。</p>
 </div>
 
-<!-- 新人アイドル -->
-<section class="box" id="newcomers">
-<div class="box-head">新人アイドル <small>｜ 最近加入したメンバー</small></div>
-<div class="box-body">
-<p class="section-lead">加入が確認できたメンバーだけを掲載しています。新人情報は公式発表を確認して追加していきます。</p>
-<div class="member-grid" id="newcomer-grid"></div>
-<p class="empty" id="newcomer-empty" hidden>現在、掲載中の新人メンバーはいません。新人情報は公式発表を確認して追加していきます。</p>
-</div>
-</section>
-
 <!-- メンバー検索（メイン） -->
 <section class="box" id="members">
 <div class="box-head">メンバー検索 <small>｜ 名前・グループ名で検索できます</small></div>
@@ -56,6 +46,10 @@
 <div class="type-row">
 <label>タイプから探す（タグは仮）</label>
 <div class="chips" id="type-chips"></div>
+</div>
+<div class="flag-row">
+<button type="button" class="chip" id="f-new" aria-pressed="false">新人のみ</button>
+<span class="flag-note">加入が確認できた新人メンバーだけを表示します</span>
 </div>
 <div class="filter-grid">
 <div>
@@ -455,7 +449,7 @@ return d.getFullYear() + "/" + pad(d.getMonth() + 1) + "/" + pad(d.getDate()) +
 }
 
 // ---------- 状態 ----------
-var state = { mq: "", type: "", group: "", color: "", month: "", area: "", height: "", age: "", gq: ""};
+var state = { mq: "", type: "", newcomer: false, group: "", color: "", month: "", area: "", height: "", age: "", gq: ""};
 
 // ---------- フィルタ選択肢の生成 ----------
 var groupSel = document.getElementById("f-group");
@@ -505,6 +499,7 @@ return MEMBERS.filter(function (m) {
 var g = groupById(m.groupId);
 if (q && m.name.toLowerCase().indexOf(q) === -1 && (!g || g.name.toLowerCase().indexOf(q) === -1)) return false;
 if (state.type && m.types.indexOf(state.type) === -1) return false;
+if (state.newcomer && !isNewcomer(m)) return false;
 if (state.group && m.groupId!== state.group) return false;
 if (state.color && m.color!== state.color) return false;
 if (state.month && String(m.birthMonth || "")!== state.month) return false;
@@ -514,8 +509,7 @@ if (state.age && ageBandOf(m)!== state.age) return false;
 return true;
 });
 }
-function memberCard(m, options) {
-var opts = options || {};
+function memberCard(m) {
 var g = groupById(m.groupId);
 var badges = displayBadges(m).map(badgeHtml).join("");
 var meta = [];
@@ -535,7 +529,7 @@ photoImgHtml(m.photo, m.name, "mcard-img") +
 '<span class="mcard-body">' +
 '<span class="mcard-name">' + esc(m.name) + '</span>' +
 '<span class="mcard-group">' + (g? esc(g.name): "") + '</span>' +
-(opts.newcomer && joinedLabel(m)? '<span class="mcard-joined">' + esc(joinedLabel(m)) + '</span>': '') +
+(joinedLabel(m)? '<span class="mcard-joined">' + esc(joinedLabel(m)) + '</span>': '') +
 (meta.length? '<span class="mcard-meta">' + meta.join("｜") + '</span>': '<span class="mcard-meta">プロフィール詳細は公式確認後に追加</span>') +
 '<span class="mcard-types">#' + m.types.map(esc).join(" #") + '（仮）</span>' +
 snsPillsHtml(m.sns) +
@@ -549,14 +543,6 @@ document.getElementById("member-empty").hidden = list.length > 0;
 document.getElementById("member-count").textContent = list.length + "人が見つかりました（全" + MEMBERS.length + "人）";
 }
 
-// ---------- 新人アイドル ----------
-var newcomerGridEl = document.getElementById("newcomer-grid");
-function renderNewcomers() {
-var list = MEMBERS.filter(isNewcomer).sort(function (a, b) { return b.joined.localeCompare(a.joined);});
-newcomerGridEl.innerHTML = list.map(function (m) { return memberCard(m, { newcomer: true });}).join("");
-document.getElementById("newcomer-empty").hidden = list.length > 0;
-}
-newcomerGridEl.addEventListener("click", onMemberGridClick);
 function onMemberGridClick(e) {
 var card = e.target.closest("[data-member]");
 if (card) location.hash = "#/member/" + card.getAttribute("data-member");
@@ -780,6 +766,11 @@ return '<div class="voice"><p>「' + esc(v.text) + '」</p><p class="voice-meta"
 document.getElementById("member-search").addEventListener("submit", function (e) { e.preventDefault();});
 document.getElementById("group-search").addEventListener("submit", function (e) { e.preventDefault();});
 document.getElementById("mq").addEventListener("input", function (e) { state.mq = e.target.value; renderMembers();});
+document.getElementById("f-new").addEventListener("click", function (e) {
+state.newcomer = !state.newcomer;
+e.currentTarget.setAttribute("aria-pressed", String(state.newcomer));
+renderMembers();
+});
 groupSel.addEventListener("change", function (e) { state.group = e.target.value; renderMembers();});
 colorSel.addEventListener("change", function (e) { state.color = e.target.value; renderMembers();});
 document.getElementById("f-month").addEventListener("change", function (e) { state.month = e.target.value; renderMembers();});
@@ -833,6 +824,11 @@ html += '<table class="info-table">' +
 '<tr><th>出身地</th><td>' + (m.birthplace? esc(m.birthplace): '（公式確認後に追加）') + '</td></tr>' +
 '<tr><th>身長</th><td>' + (m.heightCm!= null? esc(m.heightCm) + 'cm': '（公式確認後に追加）') + '</td></tr>' +
 '<tr><th>タイプ（仮）</th><td>' + m.types.map(esc).join('／') + '</td></tr>' +
+(function () {
+var jl = joinedLabel(m);
+if (!jl) return "";
+return '<tr><th>加入時期</th><td>' + esc(jl) + '</td></tr>';
+})() +
 (function () {
 var nl = nextLiveFor(m.groupId);
 if (!nl) return "";
@@ -1005,7 +1001,6 @@ if (m) { renderMemberDetail(m); show("member"); return;}
 }
 if (parts[0] === "lives") { renderLivesPage(); show("lives"); return;}
 renderMembers(); // コメントの平均評価をカードへ反映するため再描画
-renderNewcomers();
 renderTicker();
 renderUpcoming();
 show("list");
@@ -1027,7 +1022,6 @@ window.addEventListener("hashchange", route);
 // ---------- 初期表示 ----------
 renderTypeChips();
 renderMembers();
-renderNewcomers();
 renderGroups();
 renderTicker();
 renderUpcoming();
