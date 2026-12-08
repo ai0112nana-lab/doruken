@@ -73,8 +73,8 @@
 </select>
 </div>
 <div>
-<label for="f-area">出身エリア</label>
-<select id="f-area"><option value="">すべてのエリア</option></select>
+<label for="f-area">グループ拠点</label>
+<select id="f-area"><option value="">すべての拠点</option></select>
 </div>
 <div>
 <label for="f-height">身長帯（公表がある人のみ）</label>
@@ -98,7 +98,7 @@
 </select>
 </div>
 </div>
-<p class="section-lead" style="margin:10px 0 0">※カラー・誕生月・出身・身長・年齢（生年）が未登録のメンバーは、その条件で絞り込むと表示されません（公式確認後に順次追加）。年齢は生年月日から自動計算しています。</p>
+<p class="section-lead" style="margin:10px 0 0">※カラー・誕生月・身長・年齢（生年）が未登録のメンバーは、その条件で絞り込むと表示されません（公式確認後に順次追加）。年齢は生年月日から自動計算しています。拠点は所属グループの活動拠点です（メンバーの出身地ではありません）。大阪拠点のグループはメンバー準備中のため、拠点＝大阪では現在0件です。</p>
 </div>
 <p class="result-count" id="member-count" aria-live="polite"></p>
 </form>
@@ -149,7 +149,7 @@
 <div class="box-head">グループ一覧 <small>｜ 全60組（全国30組＋大阪30組）</small></div>
 <div class="box-body">
 <div class="chips" id="group-area-filters" style="margin-bottom:10px">
-<button type="button" class="chip" data-garea="all" aria-pressed="true">すべてのエリア</button>
+<button type="button" class="chip" data-garea="all" aria-pressed="true">すべての拠点</button>
 <button type="button" class="chip" data-garea="東京" aria-pressed="false">東京</button>
 <button type="button" class="chip" data-garea="大阪" aria-pressed="false">大阪</button>
 </div>
@@ -275,26 +275,6 @@ return '<a class="sns-btn" href="' + esc(e.url) + '" target="_blank" rel="noopen
 }).join("");
 }
 
-// 出身地 -> エリア判定
-var AREA_MAP = [
-["北海道", ["北海道"]],
-["東北", ["青森", "岩手", "宮城", "秋田", "山形", "福島"]],
-["関東", ["東京", "神奈川", "千葉", "埼玉", "茨城", "栃木", "群馬"]],
-["中部", ["愛知", "静岡", "岐阜", "三重", "新潟", "富山", "石川", "福井", "山梨", "長野"]],
-["近畿", ["大阪", "京都", "兵庫", "奈良", "滋賀", "和歌山"]],
-["中国・四国", ["広島", "岡山", "山口", "鳥取", "島根", "愛媛", "香川", "徳島", "高知"]],
-["九州・沖縄", ["福岡", "佐賀", "長崎", "熊本", "大分", "宮崎", "鹿児島", "沖縄"]],
-];
-function areaOf(m) {
-if (!m.birthplace) return "";
-for (var i = 0; i < AREA_MAP.length; i++) {
-var prefs = AREA_MAP[i][1];
-for (var j = 0; j < prefs.length; j++) {
-if (m.birthplace.indexOf(prefs[j])!== -1) return AREA_MAP[i][0];
-}
-}
-return "海外";
-}
 function heightBand(m) {
 if (m.heightCm == null) return "";
 if (m.heightCm < 155) return "s";
@@ -454,7 +434,10 @@ o.value = c; o.textContent = c;
 colorSel.appendChild(o);
 });
 var areaSel = document.getElementById("f-area");
-AREAS.forEach(function (a) {
+// 拠点の選択肢は GROUPS の area（所属グループの活動拠点）から動的に作る
+var groupAreas = [];
+GROUPS.forEach(function (g) { if (g.area && groupAreas.indexOf(g.area) === -1) groupAreas.push(g.area);});
+groupAreas.forEach(function (a) {
 var o = document.createElement("option");
 o.value = a; o.textContent = a;
 areaSel.appendChild(o);
@@ -489,7 +472,7 @@ if (state.newcomer && !isNewcomer(m)) return false;
 if (state.group && m.groupId!== state.group) return false;
 if (state.color && m.color!== state.color) return false;
 if (state.month && String(m.birthMonth || "")!== state.month) return false;
-if (state.area && areaOf(m)!== state.area) return false;
+if (state.area && (!g || g.area!== state.area)) return false;
 if (state.height && heightBand(m)!== state.height) return false;
 if (state.age && ageBandOf(m)!== state.age) return false;
 return true;
@@ -728,7 +711,7 @@ state.newcomer = !state.newcomer;
 e.currentTarget.setAttribute("aria-pressed", String(state.newcomer));
 renderMembers();
 });
-// 詳細フィルター（グループ／カラー／誕生月／エリア／身長／年齢）の開閉トグル。
+// 詳細フィルター（グループ／カラー／誕生月／拠点／身長／年齢）の開閉トグル。
 // 閉じていても、設定中の件数がラベルに出るので状態が分かる
 function detailedFilterCount() {
 return [state.group, state.color, state.month, state.area, state.height, state.age]
@@ -774,7 +757,7 @@ html += '<div class="detail-photo" style="background:' + colorFor(g.id) + '">' +
 html += '<table class="info-table">' +
 '<tr><th>グループ名</th><td class="hl">' + esc(g.name) + '</td></tr>' +
 '<tr><th>ランキング</th><td>' + (typeof g.rank === "number"? g.rank + '位（2026-12-05確認時点）': '対象外（エリア追加枠）') + '</td></tr>' +
-'<tr><th>拠点エリア</th><td>' + esc(g.area) + '</td></tr>' +
+'<tr><th>拠点</th><td>' + esc(g.area) + '</td></tr>' +
 '<tr><th>事務所／プロジェクト</th><td>' + (g.agency? esc(g.agency): '（未記入・確認後に追加）') + '</td></tr>' +
 '<tr><th>ジャンル（仮）</th><td>' + g.genres.map(esc).join('／') + '</td></tr>' +
 '<tr><th>公式サイト</th><td>' + (g.officialSite? '<a href="' + esc(g.officialSite) + '" target="_blank" rel="noopener">' + esc(g.officialSite) + '</a>': '（公式確認後に追加）') + '</td></tr>' +
