@@ -13,15 +13,16 @@
 <a class="logo" href="#/">どる<span>けん</span></a>
 <nav>
 <a href="#/members">メンバー</a>
+<a href="#/lives">ライブ予定</a>
 <a href="#/groups">グループ</a>
 <a href="#/ranking">ランキング</a>
 </nav>
 </header>
 
-<div class="ticker" aria-label="本日ライブ速報">
+<div class="ticker" id="ticker" aria-label="ライブ速報">
 <span class="ticker-label">速報</span>
-<span class="item">本日ライブ情報は公式発表を確認して掲載します</span>
-<span class="item">掲載メンバー39名・グループ30組（仮データで制作中）</span>
+<span class="item">ライブ情報は公式発表を確認して掲載します</span>
+<span class="item">掲載メンバー40名・グループ30組（仮データで制作中）</span>
 </div>
 
 <!-- ============ トップ（メンバー主役） ============ -->
@@ -29,9 +30,19 @@
 <div class="wrap">
 <div class="hero">
 <h1>好みの<span class="accent">女の子</span>から、推しを探す。</h1>
-<p>メンバー個人のカードが主役の一覧サイト。タイプ・担当カラー・誕生月・出身エリア・身長帯で絞り込めます。<br>
-※メンバー情報は公開プロフィールで確認できた範囲のみ掲載。タイプタグ・バッジは仮（サンプル）です。</p>
+<p>メンバー個人のカードが主役の一覧サイト。タイプ・担当カラー・誕生月・出身エリア・身長帯・年齢帯で絞り込めます。<br>
+※メンバー情報は公開プロフィールで確認できた範囲のみ掲載。タイプタグと一部のバッジは仮（サンプル）です。</p>
 </div>
+
+<!-- 新人アイドル -->
+<section class="box" id="newcomers">
+<div class="box-head">新人アイドル <small>｜ 最近加入したメンバー</small></div>
+<div class="box-body">
+<p class="section-lead">加入が確認できたメンバーだけを掲載しています。新人情報は公式発表を確認して追加していきます。</p>
+<div class="member-grid" id="newcomer-grid"></div>
+<p class="empty" id="newcomer-empty" hidden>現在、掲載中の新人メンバーはいません。新人情報は公式発表を確認して追加していきます。</p>
+</div>
+</section>
 
 <!-- メンバー検索（メイン） -->
 <section class="box" id="members">
@@ -79,9 +90,20 @@
 <option value="xl">165cm〜</option>
 </select>
 </div>
+<div>
+<label for="f-age">年齢帯（生年が公表されている人のみ）</label>
+<select id="f-age">
+<option value="">指定なし</option>
+<option value="teens">10代</option>
+<option value="a2022">20〜22歳</option>
+<option value="a2325">23〜25歳</option>
+<option value="a2629">26〜29歳</option>
+<option value="a30">30歳以上</option>
+</select>
+</div>
 </div>
 <p class="result-count" id="member-count" aria-live="polite"></p>
-<p class="section-lead" style="margin:0">※カラー・誕生月・出身・身長が未登録のメンバーは、その条件で絞り込むと表示されません（公式確認後に順次追加）。</p>
+<p class="section-lead" style="margin:0">※カラー・誕生月・出身・身長・年齢（生年）が未登録のメンバーは、その条件で絞り込むと表示されません（公式確認後に順次追加）。年齢は生年月日から自動計算しています。</p>
 </form>
 </div>
 </section>
@@ -95,12 +117,12 @@
 </div>
 </section>
 
-<!-- ライブ出演表 -->
+<!-- 直近のライブ予定（LIVESから自動表示） -->
 <section class="box">
-<div class="box-head">ライブ出演表 <small>｜ 次回ライブの目安（サンプル）</small></div>
+<div class="box-head">直近のライブ予定 <small>｜ 公式発表を確認して掲載</small></div>
 <div class="box-body">
-<p class="section-lead">日程・会場はすべてサンプル表示です。実際の一覧は各グループの公式発表を確認して掲載します。</p>
-<table class="info-table" id="live-table"></table>
+<div id="upcoming-lives"></div>
+<p style="margin-top:10px"><a class="sns-btn" href="#/lives">ライブ予定をすべて見る →</a></p>
 </div>
 </section>
 
@@ -159,6 +181,33 @@
 </div>
 </main>
 
+<!-- ============ ライブ予定ビュー ============ -->
+<main id="view-lives" hidden>
+<div class="wrap">
+<a class="back-link" href="#/">← トップに戻る</a>
+<section class="box">
+<div class="box-head">ライブ予定 <small>｜ 公式発表を確認して掲載しています</small></div>
+<div class="box-body">
+<div class="chips" id="live-filters" style="margin-bottom:10px">
+<button type="button" class="chip" data-lf="all" aria-pressed="true">すべて</button>
+<button type="button" class="chip" data-lf="today" aria-pressed="false">今日</button>
+<button type="button" class="chip" data-lf="weekend" aria-pressed="false">今週末</button>
+</div>
+<div class="search-box" style="margin-bottom:6px">
+<div>
+<label for="live-group-sel">グループ</label>
+<select id="live-group-sel"><option value="">すべてのグループ</option></select>
+</div>
+</div>
+<p class="result-count" id="live-count" aria-live="polite"></p>
+<div id="live-list"></div>
+<p class="empty" id="live-empty" hidden>条件に合うライブ予定がありません。</p>
+<p class="section-lead" style="margin-top:10px">※予定は変更・中止になる場合があります。必ず公式発表とチケットページで最新情報を確認してください。各公演の「公式発表」リンクが出典です（確認日も併記）。</p>
+</div>
+</section>
+</div>
+</main>
+
 <!-- ============ グループ詳細ビュー ============ -->
 <main id="view-group" hidden>
 <div class="wrap">
@@ -195,6 +244,7 @@
 <footer class="site-footer">
 <p>どるけん — 地下アイドル人気一覧・メンバー検索サイト（制作中）</p>
 <p>掲載情報は公式プロフィールの公開項目のみを使用します。メンバー構成・順位・タグは変わるため、公開前に公式で再確認します。</p>
+<p>掲載写真は各グループ公式サイトへのリンク表示です。権利者様からのご連絡には速やかに対応します。</p>
 </footer>
 
 <script src="data.js"></script>
@@ -202,7 +252,7 @@
 (function () {
 "use strict";
 
-var PALETTE = ["#e75480", "#f08bb0", "#c95d8f", "#e88ca0", "#d96c85", "#e2703a", "#7a9e7e", "#5b8db8", "#8e7cc3", "#b85c7a"];
+var PALETTE = ["#e5639a", "#f08bb0", "#c95d8f", "#e88ca0", "#d96c85", "#e2703a", "#7a9e7e", "#5b8db8", "#8e7cc3", "#b85c7a"];
 function colorFor(id) {
 var h = 0;
 for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
@@ -218,6 +268,31 @@ function esc(s) {
 return String(s == null? "": s)
 .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 .replace(/"/g, "&quot;");
+}
+
+// ---------- 公式SNSリンク（公式で確認できたものだけ data.js に入っている） ----------
+var SNS_DEFS = [
+["x", "X"],
+["instagram", "Instagram"],
+["tiktok", "TikTok"],
+["youtube", "YouTube"],
+];
+function snsEntries(sns) {
+if (!sns) return [];
+return SNS_DEFS.filter(function (d) { return !!sns[d[0]];})
+.map(function (d) { return { key: d[0], label: d[1], url: sns[d[0]] };});
+}
+function snsButtonsHtml(sns) {
+return snsEntries(sns).map(function (e) {
+return '<a class="sns-btn" href="' + esc(e.url) + '" target="_blank" rel="noopener">' + esc(e.label) + '</a>';
+}).join("");
+}
+function snsPillsHtml(sns) {
+var entries = snsEntries(sns);
+if (!entries.length) return "";
+return '<span class="mcard-sns">' + entries.map(function (e) {
+return '<span class="sns-pill">' + esc(e.label) + '</span>';
+}).join("") + '</span>';
 }
 
 // 出身地 -> エリア判定
@@ -247,9 +322,74 @@ if (m.heightCm < 160) return "m";
 if (m.heightCm < 165) return "l";
 return "xl";
 }
+// 年齢は birthdate（生年まで公表されている場合のみ data.js に記入）から
+// ページを開いた日を基準に自動計算する。固定値は持たない。
+function ageOf(m) {
+if (!m.birthdate) return null;
+var p = String(m.birthdate).split("-");
+var y = Number(p[0]), mo = Number(p[1]), d = Number(p[2]);
+if (!y || !mo || !d) return null;
+var now = new Date();
+var age = now.getFullYear() - y;
+if (now.getMonth() + 1 < mo || (now.getMonth() + 1 === mo && now.getDate() < d)) age--;
+return age;
+}
+function ageBandOf(m) {
+var a = ageOf(m);
+if (a === null) return "";
+if (a < 20) return "teens";
+if (a <= 22) return "a2022";
+if (a <= 25) return "a2325";
+if (a <= 29) return "a2629";
+return "a30";
+}
+// 公式写真の <img>（リンク表示のみ）。読み込み失敗時は要素ごと消えて
+// 下地の頭文字プレースホルダがそのまま見える。
+function photoImgHtml(url, name, cls) {
+if (!url) return "";
+return '<img class="' + cls + '" src="' + esc(url) + '" alt="' + esc(name) + 'の公式アーティスト写真" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">';
+}
+// ---------- メンバーカラー（色名 -> 実際の色） ----------
+// カード下端の細いストライプと、詳細ページの丸スウォッチにだけ使う。
+// テーマ（薄ピンク）を主役にするため、面を色で塗る使い方はしない。
+var MEMBER_COLOR_HEX = {
+"赤": "#e64550", "赤色": "#e64550", "レッド": "#e64550",
+"ピンク": "#f783ac", "ベビーピンク": "#f9a8c9",
+"青": "#4c8dda", "青色": "#4c8dda", "ブルー": "#4c8dda",
+"水色": "#79c7e3", "ライトブルー": "#79c7e3",
+"黄色": "#f5c542", "イエロー": "#f5c542",
+"緑": "#57b06a", "緑色": "#57b06a", "グリーン": "#57b06a",
+"ミントグリーン": "#6fd3a7",
+"紫": "#a78bdb", "紫色": "#a78bdb", "パープル": "#a78bdb",
+"ラベンダー": "#c3aee6",
+"白": "#ffffff", "白色": "#ffffff", "ホワイト": "#ffffff",
+"黒": "#3a3a3a", "ブラック": "#3a3a3a",
+"オレンジ": "#f59e4c",
+};
+function memberColorHex(m) {
+if (!m || !m.color) return "";
+return MEMBER_COLOR_HEX[m.color] || "";
+}
+// 写真がない場合のプレースホルダ背景は、メンバーカラーではなく
+// テーマの薄ピンクで統一する（文字は濃いピンクで読めるように）
+var PLACEHOLDER_BG = "linear-gradient(135deg,#fbd3e0,#f9c6d8)";
+var PLACEHOLDER_FG = "#b23a72";
 function badgeHtml(b) {
-var cls = b === "人気"? "popular": b === "新メンバー"? "new": b === "本日ライブ"? "live": "";
+var cls = b === "人気"? "popular": (b === "新人" || b === "新メンバー")? "new": b === "本日ライブ"? "live": "";
 return '<span class="badge ' + cls + '">' + esc(b) + '</span>';
+}
+function isNewcomer(m) {
+return m.isNew === true && /^\d{4}-\d{2}(-\d{2})?$/.test(m.joined || "");
+}
+function displayBadges(m) {
+var badges = (m.badges || []).filter(function (b) { return b !== "新人" && b !== "新メンバー";});
+if (isNewcomer(m)) badges.unshift("新人");
+return badges;
+}
+function joinedLabel(m) {
+if (!isNewcomer(m)) return "";
+var parts = m.joined.split("-");
+return parts[0] + "年" + Number(parts[1]) + "月加入";
 }
 
 // ---------- コメント・評価（localStorage・この端末のみ） ----------
@@ -315,7 +455,7 @@ return d.getFullYear() + "/" + pad(d.getMonth() + 1) + "/" + pad(d.getDate()) +
 }
 
 // ---------- 状態 ----------
-var state = { mq: "", type: "", group: "", color: "", month: "", area: "", height: "", gq: ""};
+var state = { mq: "", type: "", group: "", color: "", month: "", area: "", height: "", age: "", gq: ""};
 
 // ---------- フィルタ選択肢の生成 ----------
 var groupSel = document.getElementById("f-group");
@@ -370,12 +510,14 @@ if (state.color && m.color!== state.color) return false;
 if (state.month && String(m.birthMonth || "")!== state.month) return false;
 if (state.area && areaOf(m)!== state.area) return false;
 if (state.height && heightBand(m)!== state.height) return false;
+if (state.age && ageBandOf(m)!== state.age) return false;
 return true;
 });
 }
-function memberCard(m) {
+function memberCard(m, options) {
+var opts = options || {};
 var g = groupById(m.groupId);
-var badges = (m.badges || []).map(badgeHtml).join("");
+var badges = displayBadges(m).map(badgeHtml).join("");
 var meta = [];
 if (m.color) meta.push("担当：" + esc(m.color));
 if (m.birthday) meta.push("誕生日：" + esc(m.birthday));
@@ -384,23 +526,37 @@ if (m.heightCm!= null) meta.push(esc(m.heightCm) + "cm");
 var summary = ratingSummary(m.id);
 var ratingHtml = summary? '<span class="mcard-rating">' + starsHtml(summary.avg, "small") +
 '<span>' + summary.avg.toFixed(1) + '（' + summary.count + '件）</span></span>': '';
+var chex = memberColorHex(m);
 return '<button type="button" class="mcard" data-member="' + esc(m.id) + '">' +
-'<span class="mcard-photo" style="background:' + colorFor(m.id) + '">' + esc(initials(m.name)) +
-(badges? '<span class="mcard-badges">' + badges + '</span>': '') + '</span>' +
+'<span class="mcard-photo" style="background:' + PLACEHOLDER_BG + ';color:' + PLACEHOLDER_FG + '">' + esc(initials(m.name)) +
+photoImgHtml(m.photo, m.name, "mcard-img") +
+(badges? '<span class="mcard-badges">' + badges + '</span>': '') +
+(chex? '<span class="mcard-colorbar" style="background:' + chex + '"></span>': '') + '</span>' +
 '<span class="mcard-body">' +
 '<span class="mcard-name">' + esc(m.name) + '</span>' +
 '<span class="mcard-group">' + (g? esc(g.name): "") + '</span>' +
+(opts.newcomer && joinedLabel(m)? '<span class="mcard-joined">' + esc(joinedLabel(m)) + '</span>': '') +
 (meta.length? '<span class="mcard-meta">' + meta.join("｜") + '</span>': '<span class="mcard-meta">プロフィール詳細は公式確認後に追加</span>') +
 '<span class="mcard-types">#' + m.types.map(esc).join(" #") + '（仮）</span>' +
+snsPillsHtml(m.sns) +
 ratingHtml +
 '</span></button>';
 }
 function renderMembers() {
 var list = filteredMembers();
-memberGridEl.innerHTML = list.map(memberCard).join("");
+memberGridEl.innerHTML = list.map(function (m) { return memberCard(m);}).join("");
 document.getElementById("member-empty").hidden = list.length > 0;
 document.getElementById("member-count").textContent = list.length + "人が見つかりました（全" + MEMBERS.length + "人）";
 }
+
+// ---------- 新人アイドル ----------
+var newcomerGridEl = document.getElementById("newcomer-grid");
+function renderNewcomers() {
+var list = MEMBERS.filter(isNewcomer).sort(function (a, b) { return b.joined.localeCompare(a.joined);});
+newcomerGridEl.innerHTML = list.map(function (m) { return memberCard(m, { newcomer: true });}).join("");
+document.getElementById("newcomer-empty").hidden = list.length > 0;
+}
+newcomerGridEl.addEventListener("click", onMemberGridClick);
 function onMemberGridClick(e) {
 var card = e.target.closest("[data-member]");
 if (card) location.hash = "#/member/" + card.getAttribute("data-member");
@@ -445,14 +601,155 @@ var row = e.target.closest("[data-group]");
 if (row) location.hash = "#/group/" + row.getAttribute("data-group");
 });
 
-// ---------- ライブ出演表（サンプル） ----------
-var liveGroups = ["ilife", "fruitszipper", "cutiestreet", "candytune", "nonfic"];
-document.getElementById("live-table").innerHTML =
-"<tr><th>グループ</th><th>次回ライブ（サンプル）</th></tr>" +
-liveGroups.map(function (id) {
-var g = groupById(id);
-return "<tr><td class='hl'>" + esc(g.name) + "</td><td>（サンプル）日程・会場は公式発表を確認して掲載します</td></tr>";
+// ---------- ライブ予定（data.js の LIVES が唯一の管理場所） ----------
+var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+function todayStr() {
+var n = new Date();
+function pad(x) { return (x < 10? "0": "") + x;}
+return n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate());
+}
+function dateObj(s) {
+var p = String(s).split("-");
+return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+function dateLabel(s) {
+var d = dateObj(s);
+return (d.getMonth() + 1) + "月" + d.getDate() + "日（" + WEEKDAYS[d.getDay()] + "）";
+}
+function upcomingLives() {
+var t = todayStr();
+return LIVES.filter(function (l) { return l.date >= t;})
+.sort(function (a, b) {
+if (a.date!== b.date) return a.date < b.date? -1: 1;
+return String(a.startTime || "").localeCompare(String(b.startTime || ""));
+});
+}
+function nextLiveFor(groupId) {
+var list = upcomingLives().filter(function (l) { return l.groupId === groupId;});
+return list.length? list[0]: null;
+}
+function liveMetaLine(l) {
+var parts = [];
+if (l.venue) parts.push(esc(l.venue));
+if (l.area) parts.push(esc(l.area));
+if (l.openTime || l.startTime) {
+parts.push("開場 " + esc(l.openTime || "―") + "／開演 " + esc(l.startTime || "―"));
+}
+return parts.join("｜");
+}
+function liveCardHtml(l, showDate) {
+var g = groupById(l.groupId);
+var html = '<div class="live-card">';
+if (showDate) html += '<div class="live-card-date">' + esc(dateLabel(l.date)) + '</div>';
+html += '<div class="live-card-main">' +
+'<a class="live-group" href="#/group/' + esc(l.groupId) + '">' + (g? esc(g.name): "") + '</a>' +
+'<div class="live-title">' + esc(l.title) + '</div>' +
+(liveMetaLine(l)? '<div class="live-meta">' + liveMetaLine(l) + '</div>': '') +
+'<div class="live-links">' +
+(l.ticketUrl? '<a class="sns-btn" href="' + esc(l.ticketUrl) + '" target="_blank" rel="noopener">チケット</a>': '') +
+(l.sourceUrl? '<a class="live-source" href="' + esc(l.sourceUrl) + '" target="_blank" rel="noopener">公式発表</a>': '') +
+(l.checkedAt? '<span class="live-checked">' + esc(l.checkedAt) + '確認</span>': '') +
+'</div></div></div>';
+return html;
+}
+
+// 速報バー：今日ライブがあればそれを、なければ次の予定を表示（LIVES連動）
+function renderTicker() {
+var el = document.getElementById("ticker");
+if (!el) return;
+var t = todayStr();
+var list = upcomingLives();
+var todays = list.filter(function (l) { return l.date === t;});
+var items;
+if (todays.length) {
+items = todays.map(function (l) {
+var g = groupById(l.groupId);
+return "本日ライブ：" + (g? g.name: "") + "「" + l.title + "」" + (l.venue? " @" + l.venue: "");
+});
+} else if (list.length) {
+var next = list[0];
+var g2 = groupById(next.groupId);
+items = ["次のライブは " + dateLabel(next.date) + " " + (g2? g2.name: "") + "「" + next.title + "」" + (next.venue? " @" + next.venue: "")];
+} else {
+items = ["ライブ情報は公式発表を確認して掲載します"];
+}
+items.push("掲載メンバー" + MEMBERS.length + "名・グループ" + GROUPS.length + "組");
+el.innerHTML = '<span class="ticker-label">速報</span>' + items.map(function (s) {
+return '<span class="item">' + esc(s) + '</span>';
 }).join("");
+}
+
+// トップ「直近のライブ予定」：LIVES の直近5件
+function renderUpcoming() {
+var el = document.getElementById("upcoming-lives");
+if (!el) return;
+var list = upcomingLives().slice(0, 5);
+el.innerHTML = list.length? list.map(function (l) { return liveCardHtml(l, true);}).join(""):
+'<p class="empty">現在、掲載中のライブ予定はありません。公式発表を確認して追加します。</p>';
+}
+
+// ライブ予定ページ（#/lives）
+var liveState = { when: "all", group: ""};
+var liveGroupSel = document.getElementById("live-group-sel");
+(function () {
+var seen = [];
+LIVES.forEach(function (l) { if (seen.indexOf(l.groupId) === -1) seen.push(l.groupId);});
+seen.sort(function (a, b) {
+var ga = groupById(a), gb = groupById(b);
+return (ga? ga.rank: 99) - (gb? gb.rank: 99);
+});
+seen.forEach(function (id) {
+var g = groupById(id);
+if (!g) return;
+var o = document.createElement("option");
+o.value = id; o.textContent = g.name;
+liveGroupSel.appendChild(o);
+});
+})();
+function weekendDates() {
+var now = new Date();
+var base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+var addSat = (6 - base.getDay() + 7) % 7;
+function fmt(d) {
+function pad(x) { return (x < 10? "0": "") + x;}
+return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+var sat = new Date(base.getTime() + addSat * 86400000);
+var sun = new Date(sat.getTime() + 86400000);
+return [fmt(sat), fmt(sun)];
+}
+function renderLivesPage() {
+var t = todayStr();
+var wk = weekendDates();
+var list = upcomingLives().filter(function (l) {
+if (liveState.group && l.groupId!== liveState.group) return false;
+if (liveState.when === "today" && l.date!== t) return false;
+if (liveState.when === "weekend" && wk.indexOf(l.date) === -1) return false;
+return true;
+});
+var html = "";
+var lastDate = "";
+list.forEach(function (l) {
+if (l.date!== lastDate) {
+lastDate = l.date;
+html += '<h3 class="live-date-head">' + esc(l.date.replace(/-/g, "/")) + " " + esc(dateLabel(l.date)) + (l.date === t? ' <span class="badge live">本日</span>': '') + '</h3>';
+}
+html += liveCardHtml(l, false);
+});
+document.getElementById("live-list").innerHTML = html;
+document.getElementById("live-empty").hidden = list.length > 0;
+document.getElementById("live-count").textContent = list.length + "件のライブ予定";
+}
+document.getElementById("live-filters").addEventListener("click", function (e) {
+var btn = e.target.closest("[data-lf]");
+if (!btn) return;
+liveState.when = btn.getAttribute("data-lf");
+document.querySelectorAll("#live-filters [data-lf]").forEach(function (b) {
+b.setAttribute("aria-pressed", String(b.getAttribute("data-lf") === liveState.when));
+});
+renderLivesPage();
+});
+liveGroupSel.addEventListener("change", function (e) { liveState.group = e.target.value; renderLivesPage();});
 
 // ---------- 最新投稿（サンプル） ----------
 var posts = [
@@ -488,6 +785,7 @@ colorSel.addEventListener("change", function (e) { state.color = e.target.value;
 document.getElementById("f-month").addEventListener("change", function (e) { state.month = e.target.value; renderMembers();});
 areaSel.addEventListener("change", function (e) { state.area = e.target.value; renderMembers();});
 document.getElementById("f-height").addEventListener("change", function (e) { state.height = e.target.value; renderMembers();});
+document.getElementById("f-age").addEventListener("change", function (e) { state.age = e.target.value; renderMembers();});
 document.getElementById("gq").addEventListener("input", function (e) { state.gq = e.target.value; renderGroups();});
 
 // ---------- 詳細ビュー ----------
@@ -496,13 +794,20 @@ document.getElementById("group-detail-head").textContent = g.name;
 var html = "";
 if (g.supplementary) html += '<p class="notice">このグループは補完枠です（X Powerランキングの順位対象外）。</p>';
 if (g.provisional) html += '<p class="notice">ジャンルタグは仮です。公式情報の確認後に更新します。</p>';
-html += '<div class="detail-photo" style="background:' + colorFor(g.id) + '">' + esc(initials(g.name)) + '</div>';
+html += '<div class="detail-photo" style="background:' + colorFor(g.id) + '">' + esc(initials(g.name)) + photoImgHtml(g.photo, g.name, "detail-img") + '</div>';
 html += '<table class="info-table">' +
 '<tr><th>グループ名</th><td class="hl">' + esc(g.name) + '</td></tr>' +
 '<tr><th>ランキング</th><td>' + g.rank + '位（2026-12-05確認時点）</td></tr>' +
 '<tr><th>拠点エリア</th><td>' + esc(g.area) + '</td></tr>' +
 '<tr><th>事務所／プロジェクト</th><td>' + (g.agency? esc(g.agency): '（未記入・確認後に追加）') + '</td></tr>' +
 '<tr><th>ジャンル（仮）</th><td>' + g.genres.map(esc).join('／') + '</td></tr>' +
+'<tr><th>公式サイト</th><td>' + (g.officialSite? '<a href="' + esc(g.officialSite) + '" target="_blank" rel="noopener">' + esc(g.officialSite) + '</a>': '（公式確認後に追加）') + '</td></tr>' +
+'<tr><th>公式SNS</th><td>' + (snsEntries(g.sns).length? '<span class="sns-row inline">' + snsButtonsHtml(g.sns) + '</span>': '（公式確認後に追加）') + '</td></tr>' +
+(function () {
+var nl = nextLiveFor(g.id);
+if (!nl) return "";
+return '<tr><th>次のライブ</th><td><a href="#/lives">' + esc(dateLabel(nl.date)) + " " + esc(nl.title) + '</a>' + (nl.venue? " @" + esc(nl.venue): "") + '</td></tr>';
+})() +
 '<tr><th>紹介文</th><td>（準備中）公式プロフィールをもとに作成します。</td></tr>' +
 '</table>';
 document.getElementById("group-detail").innerHTML = html;
@@ -518,18 +823,26 @@ var g = groupById(m.groupId);
 document.getElementById("member-detail-head").textContent = m.name;
 var html = "";
 if (m.provisional) html += '<p class="notice">このプロフィールは公開情報をもとにした仮掲載です。公開前に公式プロフィールで再確認します（メンバー構成は変わることがあります）。</p>';
-html += '<div class="detail-photo portrait" style="background:' + colorFor(m.id) + '">' + esc(initials(m.name)) + '</div>';
-html += '<div style="text-align:center;margin-bottom:10px">' + (m.badges || []).map(badgeHtml).join("") + '</div>';
+html += '<div class="detail-photo portrait" style="background:' + PLACEHOLDER_BG + ';color:' + PLACEHOLDER_FG + '">' + esc(initials(m.name)) + photoImgHtml(m.photo, m.name, "detail-img") + '</div>';
+html += '<div style="text-align:center;margin-bottom:10px">' + displayBadges(m).map(badgeHtml).join("") + '</div>';
 html += '<table class="info-table">' +
 '<tr><th>名前</th><td class="hl">' + esc(m.name) + '</td></tr>' +
 '<tr><th>所属グループ</th><td>' + (g? '<a href="#/group/' + esc(g.id) + '">' + esc(g.name) + '</a>': '') + '</td></tr>' +
-'<tr><th>担当カラー</th><td>' + (m.color? esc(m.color): '（公式確認後に追加）') + '</td></tr>' +
-'<tr><th>誕生日</th><td>' + (m.birthday? esc(m.birthday): '（公式確認後に追加）') + '</td></tr>' +
+'<tr><th>担当カラー</th><td>' + (m.color? (memberColorHex(m)? '<span class="color-swatch" style="background:' + memberColorHex(m) + '"></span>': '') + esc(m.color): '（公式確認後に追加）') + '</td></tr>' +
+'<tr><th>誕生日</th><td>' + (m.birthday? esc(m.birthday) + (ageOf(m) !== null? '（' + ageOf(m) + '歳）': ''): '（公式確認後に追加）') + '</td></tr>' +
 '<tr><th>出身地</th><td>' + (m.birthplace? esc(m.birthplace): '（公式確認後に追加）') + '</td></tr>' +
 '<tr><th>身長</th><td>' + (m.heightCm!= null? esc(m.heightCm) + 'cm': '（公式確認後に追加）') + '</td></tr>' +
 '<tr><th>タイプ（仮）</th><td>' + m.types.map(esc).join('／') + '</td></tr>' +
-'<tr><th>次回ライブ</th><td>（サンプル）公式発表を確認して掲載します</td></tr>' +
+(function () {
+var nl = nextLiveFor(m.groupId);
+if (!nl) return "";
+return '<tr><th>次のライブ</th><td><a href="#/lives">' + esc(dateLabel(nl.date)) + " " + esc(nl.title) + '</a>' + (nl.venue? " @" + esc(nl.venue): "") + '（' + esc((groupById(m.groupId) || {}).name || "") + '）</td></tr>';
+})() +
 '</table>';
+if (snsEntries(m.sns).length) {
+html += '<div class="sns-head">公式SNS <small>｜ 公式で確認できたリンクのみ掲載</small></div>' +
+'<div class="sns-row">' + snsButtonsHtml(m.sns) + '</div>';
+}
 document.getElementById("member-detail").innerHTML = html;
 renderCommentsSection(m);
 }
@@ -673,6 +986,7 @@ var views = {
 list: document.getElementById("view-list"),
 group: document.getElementById("view-group"),
 member: document.getElementById("view-member"),
+lives: document.getElementById("view-lives"),
 };
 function show(name) {
 Object.keys(views).forEach(function (k) { views[k].hidden = k!== name;});
@@ -689,7 +1003,11 @@ if (parts[0] === "member" && parts[1]) {
 var m = memberById(parts[1]);
 if (m) { renderMemberDetail(m); show("member"); return;}
 }
+if (parts[0] === "lives") { renderLivesPage(); show("lives"); return;}
 renderMembers(); // コメントの平均評価をカードへ反映するため再描画
+renderNewcomers();
+renderTicker();
+renderUpcoming();
 show("list");
 if (parts[0] === "members") {
 var el = document.getElementById("members");
@@ -709,7 +1027,10 @@ window.addEventListener("hashchange", route);
 // ---------- 初期表示 ----------
 renderTypeChips();
 renderMembers();
+renderNewcomers();
 renderGroups();
+renderTicker();
+renderUpcoming();
 route();
 })();
 </script>
