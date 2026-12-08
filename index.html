@@ -111,15 +111,6 @@
 </div>
 </section>
 
-<!-- 直近のライブ予定（LIVESから自動表示） -->
-<section class="box">
-<div class="box-head">直近のライブ予定 <small>｜ 公式発表を確認して掲載</small></div>
-<div class="box-body">
-<div id="upcoming-lives"></div>
-<p style="margin-top:10px"><a class="sns-btn" href="#/lives">ライブ予定をすべて見る →</a></p>
-</div>
-</section>
-
 <!-- 最新投稿 -->
 <section class="box">
 <div class="box-head">メンバーの最新投稿 <small>｜ SNS更新（サンプル）</small></div>
@@ -623,10 +614,9 @@ parts.push("開場 " + esc(l.openTime || "―") + "／開演 " + esc(l.startTime
 }
 return parts.join("｜");
 }
-function liveCardHtml(l, showDate) {
+function liveCardHtml(l) {
 var g = groupById(l.groupId);
 var html = '<div class="live-card">';
-if (showDate) html += '<div class="live-card-date">' + esc(dateLabel(l.date)) + '</div>';
 html += '<div class="live-card-main">' +
 '<a class="live-group" href="#/group/' + esc(l.groupId) + '">' + (g? esc(g.name): "") + '</a>' +
 '<div class="live-title">' + esc(l.title) + '</div>' +
@@ -663,15 +653,6 @@ items.push("掲載メンバー" + MEMBERS.length + "名・グループ" + GROUPS
 el.innerHTML = '<span class="ticker-label">速報</span>' + items.map(function (s) {
 return '<span class="item">' + esc(s) + '</span>';
 }).join("");
-}
-
-// トップ「直近のライブ予定」：LIVES の直近5件
-function renderUpcoming() {
-var el = document.getElementById("upcoming-lives");
-if (!el) return;
-var list = upcomingLives().slice(0, 5);
-el.innerHTML = list.length? list.map(function (l) { return liveCardHtml(l, true);}).join(""):
-'<p class="empty">現在、掲載中のライブ予定はありません。公式発表を確認して追加します。</p>';
 }
 
 // ライブ予定ページ（#/lives）
@@ -720,7 +701,7 @@ if (l.date!== lastDate) {
 lastDate = l.date;
 html += '<h3 class="live-date-head">' + esc(l.date.replace(/-/g, "/")) + " " + esc(dateLabel(l.date)) + (l.date === t? ' <span class="badge live">本日</span>': '') + '</h3>';
 }
-html += liveCardHtml(l, false);
+html += liveCardHtml(l);
 });
 document.getElementById("live-list").innerHTML = html;
 document.getElementById("live-empty").hidden = list.length > 0;
@@ -1002,7 +983,6 @@ if (m) { renderMemberDetail(m); show("member"); return;}
 if (parts[0] === "lives") { renderLivesPage(); show("lives"); return;}
 renderMembers(); // コメントの平均評価をカードへ反映するため再描画
 renderTicker();
-renderUpcoming();
 show("list");
 if (parts[0] === "members") {
 var el = document.getElementById("members");
@@ -1024,7 +1004,6 @@ renderTypeChips();
 renderMembers();
 renderGroups();
 renderTicker();
-renderUpcoming();
 route();
 })();
 </script>

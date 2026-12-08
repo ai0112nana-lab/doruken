@@ -310,7 +310,6 @@ button { font: inherit; cursor: pointer; }
   border: 1px solid var(--line); border-left: 4px solid var(--pink);
   border-radius: 6px; padding: 9px 11px; margin-bottom: 8px; background: #fff;
 }
-.live-card-date { font-size: .78rem; font-weight: 800; color: var(--red-dark); }
 .live-group { font-weight: 800; font-size: .8rem; }
 .live-title { font-weight: 800; font-size: .98rem; margin-top: 1px; }
 .live-meta { font-size: .78rem; color: var(--muted); margin-top: 2px; }
